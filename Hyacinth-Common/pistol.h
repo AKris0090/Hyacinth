@@ -3,7 +3,7 @@
 #include "animatedgameobject.h"
 
 struct PistolAnimationController : public AnimControllerBase {
-	LightNode* baseNode = nullptr;
+	ll::LightNode* baseNode = nullptr;
 
 	float currentTime = 0.f;
 	float previousTime = 0.f;
@@ -16,14 +16,14 @@ struct PistolAnimationController : public AnimControllerBase {
 	bool shoot = false;
 	bool reload = false;
 	bool walking = false;
-	LightAnimation* currentAnim = nullptr;
-	LightAnimation* prevAnim = nullptr;
+	ll::LightAnimation* currentAnim = nullptr;
+	ll::LightAnimation* prevAnim = nullptr;
 
 	PLAYER_MOVEMENT_STATE currentMoveState = M_IDLE;
 	PLAYER_MOVEMENT_STATE previousMoveState = M_IDLE;
 
 	PistolAnimationController() {};
-	PistolAnimationController(LightMesh* meshRef);
+	PistolAnimationController(ll::LightMesh* meshRef);
 	void updateAnimParams(PLAYER_MOVEMENT_STATE moveState, bool queueShoot, bool queueReload);
 };
 
@@ -39,6 +39,6 @@ class HPistol : public HAnimatedGameObject {
 public:
 	PistolAnimationController controller;
 
-	HPistol(LightMesh* meshRef);
+	HPistol(ll::LightMesh* meshRef);
 	void updateAnimation(float deltaTime, bool updateMatrices) override;
 };

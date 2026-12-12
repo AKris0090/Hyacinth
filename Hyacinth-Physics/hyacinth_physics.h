@@ -26,8 +26,10 @@
 #include "PxRigidDynamic.h"
 
 #include <unordered_map>
-#include "light_loader.h"
-#include "hyacinth_network.h"
+#include "glm/glm.hpp"
+#include "glm/gtc/quaternion.hpp"
+#include "light_loader/light_loader.h"
+#include "network/hyacinth_network.h"
 #include "ragdoll.h"
 
 constexpr float FLASH_VELOCTIY = 20.f;
@@ -93,7 +95,7 @@ private:
 
 	std::unordered_map<uint32_t, Ragdoll> ragdolls;
 
-	void loadShape(std::vector<physx::PxShape*>& shapes, LightMesh* mesh, LightNode* node);
+	void loadShape(std::vector<physx::PxShape*>& shapes, ll::LightMesh* mesh, ll::LightNode* node);
 
 public:
 	physx::PxScene* pScene = NULL;
@@ -104,14 +106,14 @@ public:
 	std::unordered_map<uint32_t, physx::PxController*> clientControllers;
 	std::unordered_map<uint32_t, PhysicsEnt> clientPhysicsObjects;
 	std::unordered_map<uint32_t, physx::PxRigidDynamic*> worldObjects;
-	std::vector<physx::PxShape*> createPhysicsFromMesh(LightMesh* object);
+	std::vector<physx::PxShape*> createPhysicsFromMesh(ll::LightMesh* object);
 	ThreadSafeQueue<Event> physicsEventQueue;
 
 	void initPhysics(bool debug);
-	void addRagdoll(uint32_t id, LightMesh* meshRef);
-	void addCharacterController(uint32_t cId, LightMesh* meshRef);
+	void addRagdoll(uint32_t id, ll::LightMesh* meshRef);
+	void addCharacterController(uint32_t cId, ll::LightMesh* meshRef);
 	void removeCharacterController(uint32_t cId);
-	void addStaticPhysicsObject(LightMesh* object);
+	void addStaticPhysicsObject(ll::LightMesh* object);
 	void updatePhysicsServer(EntityManager* entityManager);
 	void updateCamera(uint32_t eId, float camSpeed, SimulateStruct& p, Transform& t, bool serverSide, float deltaTime, CamRecoil* r = nullptr);
 	void updatePlayerMovement(uint32_t eId, Entity* ent, Transform& t, SimulateStruct& s);

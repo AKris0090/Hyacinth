@@ -1,6 +1,6 @@
 #pragma once
 
-#include "mikktspace.h"
+#include "mikktspace/mikktspace.h"
 #include "light_common.h"
 #include "glm/glm.hpp"
 #include "glm/gtc/type_ptr.hpp"

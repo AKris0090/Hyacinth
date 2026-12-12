@@ -7,11 +7,11 @@ constexpr float VERTICAL_GUN_SWAY = 0.25f;
 
 class FirstPersonAnimationController : public AnimControllerBase {
 public:
-	LightNode* gunBone = nullptr;
-	LightNode* leftWrist = nullptr;
-	LightNode* rightWrist = nullptr;
-	LightAnimation* currentAnim = nullptr;
-	LightAnimation* prevAnim = nullptr;
+	ll::LightNode* gunBone = nullptr;
+	ll::LightNode* leftWrist = nullptr;
+	ll::LightNode* rightWrist = nullptr;
+	ll::LightAnimation* currentAnim = nullptr;
+	ll::LightAnimation* prevAnim = nullptr;
 	
 	WEAPON_STATE currentState = NULL_STATE;
 	WEAPON_STATE previousState = NULL_STATE;
@@ -34,7 +34,7 @@ public:
 	bool						  transitioning = false;
 
 	FirstPersonAnimationController() {};
-	FirstPersonAnimationController(LightMesh* meshRef);
+	FirstPersonAnimationController(ll::LightMesh* meshRef);
 	void updateAnimParams(WEAPON_STATE newState, PLAYER_MOVEMENT_STATE moveState, float deltaPitch, float deltaYaw);
 };
 
@@ -52,6 +52,6 @@ class HFPArms : public HAnimatedGameObject {
 public:
 	FirstPersonAnimationController controller;
 
-	HFPArms(LightMesh* meshRef);
+	HFPArms(ll::LightMesh* meshRef);
 	void updateAnimation(float deltaTime, bool updateMatrices) override;
 };

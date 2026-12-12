@@ -2,7 +2,7 @@
 #include "fp_arms.h"
 
 // *********************** CONTROLLER *********************** //
-FirstPersonAnimationController::FirstPersonAnimationController(LightMesh* meshRef) {
+FirstPersonAnimationController::FirstPersonAnimationController(ll::LightMesh* meshRef) {
     leftWrist = meshRef->getNodeByName("hand_ik.L");
     rightWrist = meshRef->getNodeByName("hand_ik.R");
 
@@ -167,7 +167,7 @@ void FirstPersonAnimationStateMachine::updateAnimationState(FirstPersonAnimation
 
 // *********************** OBJECT *********************** // 
 
-HFPArms::HFPArms(LightMesh* meshIn) : HAnimatedGameObject(meshIn) {
+HFPArms::HFPArms(ll::LightMesh* meshIn) : HAnimatedGameObject(meshIn) {
 	controller = FirstPersonAnimationController(meshIn);
 }
 

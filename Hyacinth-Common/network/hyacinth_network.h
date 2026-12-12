@@ -12,8 +12,8 @@
 #include <ws2tcpip.h>
 #include <iphlpapi.h>
 #include <unordered_map>
-#include "transform.h"
-#include "entity.h"
+#include "ecs/transform.h"
+#include "ecs/entity.h"
 #include "tp_character.h"
 #include <chrono>
 #include <sstream>
@@ -24,8 +24,6 @@
 
 #pragma comment(lib, "Ws2_32.lib")
 
-using namespace std::chrono_literals;
-
 constexpr int DEFAULT_LEN = 512;
 constexpr int MAX_CONNECTIONS = 12;
 
@@ -35,10 +33,7 @@ constexpr int SERVER_INPUT_BUFFER = 2;
 constexpr int SERVER_FRAME_LAG = 100;
 
 // constexpr float SERVER_TIMESTEP = 0.1f;
-// constexpr std::chrono::duration<double, std::milli> SERVER_TIMESTEP_MS = 100ms;
-
 constexpr float SERVER_TIMESTEP = 0.0078125f;
-constexpr std::chrono::duration<double, std::milli> SERVER_TIMESTEP_MS = 7.8125ms;
 
 // max rewind is 140 ms (from official valorant servers)
 // if server frame lag is 100, (for demo purposes), 100 * 7.8125, ceil is 782ms max rewind

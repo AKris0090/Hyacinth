@@ -21,10 +21,10 @@
     <ClInclude Include="pch.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Build\Include\hyacinth_physics.h">
+    <ClInclude Include="hyacinth_physics.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Build\Include\ragdoll.h">
+    <ClInclude Include="ragdoll.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "light_loader.h"
-#include "entity.h" // for anim state stuff
+#include "light_loader/light_loader.h"
+#include "ecs/entity.h" // for anim state stuff
 
 enum TURN_ANIM_STATE {
 	NEEDS_TURN_LEFT,
@@ -39,10 +39,10 @@ enum ANIMATION_TYPE {
 
 class AnimControllerBase {
 public:
-	std::unordered_map<ANIMATION_TYPE, LightAnimation*> animations;
+	std::unordered_map<ANIMATION_TYPE, ll::LightAnimation*> animations;
 	void updateTime();
 
-	static void updateSamplers(LightAnimation* animation, LightAnimChannel* channel, Transform* t, float currentTime);
+	static void updateSamplers(ll::LightAnimation* animation, ll::LightAnimChannel* channel, Transform* t, float currentTime);
 };
 
 // not listed, but each needs an update function for parameters used in animation update
@@ -54,9 +54,9 @@ public:
 	bool active = true;
 	bool isViewModel = false;
 	HAnimatedGameObject* parentObject = nullptr;
-	LightNode* parentMeshNode = nullptr;
+	ll::LightNode* parentMeshNode = nullptr;
 	Transform transform;
-	LightMesh* mesh = nullptr;
+	ll::LightMesh* mesh = nullptr;
 	std::unordered_map<uint32_t, Transform> prevNodeTransforms;
 	std::unordered_map<uint32_t, Transform> nodeTransforms;
 	glm::mat4* jointMatrixData = nullptr;
@@ -66,11 +66,11 @@ public:
 	void destroy();
 
 	// helpers for setting up node transform storage
-	static void hookUpTransformParents(LightNode* n, std::unordered_map<uint32_t, Transform>& nodeTransforms);
-	static void addNodeTransform(LightNode* n, std::unordered_map<uint32_t, Transform>& nodeTransforms);
+	static void hookUpTransformParents(ll::LightNode* n, std::unordered_map<uint32_t, Transform>& nodeTransforms);
+	static void addNodeTransform(ll::LightNode* n, std::unordered_map<uint32_t, Transform>& nodeTransforms);
 
 	HAnimatedGameObject() {};
-	HAnimatedGameObject(LightMesh* meshRef);
-	glm::mat4 getStackedNodeMatrix(LightNode* node);
-	void setParentObject(HAnimatedGameObject* aobject, LightNode* childNode, LightNode* parentNode);
+	HAnimatedGameObject(ll::LightMesh* meshRef);
+	glm::mat4 getStackedNodeMatrix(ll::LightNode* node);
+	void setParentObject(HAnimatedGameObject* aobject, ll::LightNode* childNode, ll::LightNode* parentNode);
 };
