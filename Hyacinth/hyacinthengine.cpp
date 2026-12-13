@@ -901,7 +901,7 @@ void HyacinthEngine::init()
 
     createBuffers();
 
-    m_rtHelper.generateBLASForMesh(m_assetDrawer.getStaticMeshRef("world"), m_assetDrawer.g_vertexBuffer.gpuAddress, m_assetDrawer.g_indexBuffer.gpuAddress);
+    m_rtHelper.generateBLASForMesh(m_assetDrawer.getStaticMeshRef("world").get(), m_assetDrawer.g_vertexBuffer.gpuAddress, m_assetDrawer.g_indexBuffer.gpuAddress);
     m_rtHelper.createTopLevelAS();
 
     createDescriptorSets();
@@ -910,7 +910,7 @@ void HyacinthEngine::init()
 
     m_owDDGIHelper.setup(&m_rtHelper, m_skyboxHelper.m_skyboxImage, m_textureSetLayout);
 
-    ll::LightMesh* sphereMesh = m_assetDrawer.getStaticMeshRef("sphere");
+    ll::LightMesh* sphereMesh = m_assetDrawer.getStaticMeshRef("sphere").get();
     m_owDDGIHelper.m_probeVis.createProbeVisualizationStructures(m_descriptorSetLayout, m_owDDGIHelper.m_irradianceVisSetLayout, m_gBuffers[0].depth.imageFormat, m_swImageFormat, m_msaaSamples, sphereMesh->firstIndex, sphereMesh->vertexOffset, sphereMesh->indexCount);
 	m_owDDGIHelper.m_volumeVis.createVolumeVisualizationStructures(m_descriptorSetLayout, m_gBuffers[0].depth.imageFormat, m_swImageFormat, m_msaaSamples);
 
@@ -1094,7 +1094,7 @@ void HyacinthEngine::update() {
 		m_showImGui = !m_showImGui;
     }
 
-    ll::LightMesh* worldMeshRef = m_assetDrawer.getStaticMeshRef("world");
+    ll::LightMesh* worldMeshRef = m_assetDrawer.getStaticMeshRef("world").get();
     AABB worldBounds{};
     worldBounds.min = worldMeshRef->bounds.min;
     worldBounds.max = worldMeshRef->bounds.max;

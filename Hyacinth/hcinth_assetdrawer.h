@@ -61,8 +61,8 @@ public:
 
 	uint32_t meshCount = 0;
 	uint32_t skinnedVertexCount = 0;
-	std::unordered_map<std::string, ll::LightMesh*> staticMeshes;
-	std::unordered_map<std::string, ll::LightMesh*> skinnedMeshes;
+	std::unordered_map<std::string, std::unique_ptr<ll::LightMesh>> staticMeshes;
+	std::unordered_map<std::string, std::unique_ptr<ll::LightMesh>> skinnedMeshes;
 
 	uint32_t decalMatOffset = 0;
 
@@ -74,8 +74,8 @@ public:
 	void loadMesh(std::string fileName, std::string meshName, bool skinned, bool loadMaterials);
 	void loadAnimation(std::string meshName, std::string filename, std::string animName);
 
-	ll::LightMesh* getStaticMeshRef(std::string meshName);
-	ll::LightMesh* getAnimatedMeshRef(std::string meshName);
+	std::unique_ptr<ll::LightMesh>& getStaticMeshRef(std::string meshName);
+	std::unique_ptr<ll::LightMesh>& getAnimatedMeshRef(std::string meshName);
 
 	void uploadBuffersToGPU();
 	void createAddTextureFromFile(std::string filepath, VkFormat format);

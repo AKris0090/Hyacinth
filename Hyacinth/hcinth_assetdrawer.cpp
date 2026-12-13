@@ -1,6 +1,6 @@
 #include "hcinth_assetdrawer.h"
 
-ll::LightMesh* HAssetDrawer::getStaticMeshRef(std::string meshName) {
+std::unique_ptr<ll::LightMesh>& HAssetDrawer::getStaticMeshRef(std::string meshName) {
 	auto found = staticMeshes.find(meshName);
 	if (found == staticMeshes.end()) {
 		throw std::runtime_error("yo TWIN that mesh does NOT EXIST");
@@ -10,7 +10,7 @@ ll::LightMesh* HAssetDrawer::getStaticMeshRef(std::string meshName) {
 	}
 }
 
-ll::LightMesh* HAssetDrawer::getAnimatedMeshRef(std::string meshName) {
+std::unique_ptr<ll::LightMesh>& HAssetDrawer::getAnimatedMeshRef(std::string meshName) {
 	auto found = skinnedMeshes.find(meshName);
 	if (found == skinnedMeshes.end()) {
 		throw std::runtime_error("yo TWIN that skinned mesh does NOT EXIST");
@@ -110,9 +110,10 @@ void HAssetDrawer::loadMesh(std::string fileName, std::string meshName, bool ski
 	op.loadAnimations = skinned;
 	op.loadMaterials = true;
 
-	ll::LightMesh* m = ll::loadFromFile(fileName, op);
+	std::unique_ptr<ll::LightMesh> owned = ll::loadFromFile(fileName, op);
+	ll::LightMesh* m = owned.get();
 	m->meshName = meshName;
-	skinned ? skinnedMeshes[meshName] = m : staticMeshes[meshName] = m;
+	skinned ? skinnedMeshes[meshName] = std::move(owned) : staticMeshes[meshName] = std::move(owned);
 
 	// offload vertices/indices
 	AABB bounds{
@@ -129,14 +130,13 @@ void HAssetDrawer::loadMesh(std::string fileName, std::string meshName, bool ski
 			.jointWeights = v.jointWeights
 		});
 	}
-	m->vertices.clear();
-	m->vertices.shrink_to_fit();
 
-	for (const auto& i : m->indices) {
-		indices.push_back(i);
+	if (indices.empty()) {
+		indices.swap(m->indices);
 	}
-	m->indices.clear();
-	m->indices.shrink_to_fit();
+	else {
+		indices.insert(indices.end(), m->indices.begin(), m->indices.end());
+	}
 
 	if (loadMaterials) {
 		// create textures and materials
@@ -152,8 +152,11 @@ void HAssetDrawer::loadMesh(std::string fileName, std::string meshName, bool ski
 			textures.push_back(texImage);
 		}
 
-		for (auto m : m->materials) {
-			materials.push_back(m);
+		if (materials.empty()) {
+			materials.swap(m->materials);
+		}
+		else {
+			materials.insert(materials.end(), m->materials.begin(), m->materials.end());
 		}
 	}
 }
@@ -161,10 +164,6 @@ void HAssetDrawer::loadMesh(std::string fileName, std::string meshName, bool ski
 HAssetDrawer::HAssetDrawer() {
 	FullscreenQuad::addFullscreenQuad(vertices, indices);
 	UnitCube::addUnitCube(vertices, indices);
-
-	// for (const auto& [o, n] : EXTRA_OBJECTS) {
-	// 	loadMesh(o, n, false, false);
-	// }
 
 	materials.push_back(ll::LightMaterialInstance{
 		.baseColorIndex = ll::DUMMY_COLOR_TEX_INDEX,

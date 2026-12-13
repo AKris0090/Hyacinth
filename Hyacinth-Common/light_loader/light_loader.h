@@ -112,7 +112,6 @@ namespace ll {
     
         std::vector<LightNode*> parentNodes;
         std::vector<LightNode*> meshedNodes;
-        std::unordered_map<uint32_t, LightNode> nodes;
     
         // materials and textures
         std::vector<LightMaterialInstance> materials;
@@ -139,6 +138,6 @@ namespace ll {
         uint32_t materialOffset = 0;
     };
 
-    LightMesh* loadFromFile(const std::string& filepath, LightLoaderOptions options);
-    void loadAnimation(const std::string& filename, const std::string& animName, LightMesh* meshToAddAnim);
+    std::unique_ptr<LightMesh> loadFromFile(const std::string& filepath, LightLoaderOptions options);
+    void loadAnimation(const std::string& filename, const std::string& animName, std::unique_ptr<LightMesh>& meshToAddAnim);
 }

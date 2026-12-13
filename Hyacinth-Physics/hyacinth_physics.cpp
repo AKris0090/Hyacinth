@@ -236,8 +236,8 @@ std::vector<physx::PxShape*> PhysicsManager::createPhysicsFromMesh(ll::LightMesh
 	return shapes;
 }
 
-void PhysicsManager::addStaticPhysicsObject(ll::LightMesh* object) {
-	std::vector<physx::PxShape*> shapes = createPhysicsFromMesh(object);
+void PhysicsManager::addStaticPhysicsObject(std::unique_ptr<ll::LightMesh>& object) {
+	std::vector<physx::PxShape*> shapes = createPhysicsFromMesh(object.get());
 
 	physx::PxRigidStatic* body = pPhysics->createRigidStatic(physx::PxTransform(physx::PxVec3(0, 0, 0)));
 	for (auto& shape : shapes) {

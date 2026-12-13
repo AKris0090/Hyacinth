@@ -128,16 +128,16 @@ HPistol* pistolObject;
 HFlashBang* flashObject;
 
 void addGameObjects(HyacinthEngine& engine, HyacinthNetworkClient& netClient) {
-	worldObject = new HStaticGameObject(engine.m_assetDrawer.getStaticMeshRef("world"));
+	worldObject = new HStaticGameObject(engine.m_assetDrawer.getStaticMeshRef("world").get());
 	engine.addStaticGameObject(worldObject);
 
-	armsObject = new HFPArms(engine.m_assetDrawer.getAnimatedMeshRef("fp_arms"));
+	armsObject = new HFPArms(engine.m_assetDrawer.getAnimatedMeshRef("fp_arms").get());
 	armsObject->isViewModel = true;
 	engine.addAnimatedGameObject(armsObject);
 	armsObject->transform.parent = &engine.m_camera.m_transform;
 	armsObject->transform.rotation = glm::quat(glm::radians(glm::vec3(0.f, 90.f, 0.f)));
 	
-	pistolObject = new HPistol(engine.m_assetDrawer.getAnimatedMeshRef("pistol"));
+	pistolObject = new HPistol(engine.m_assetDrawer.getAnimatedMeshRef("pistol").get());
 	pistolObject->isViewModel = true;
 	engine.addAnimatedGameObject(pistolObject);
 	pistolObject->transform.parent = &engine.m_camera.m_transform;
@@ -194,8 +194,9 @@ int main() {
 	// auto path = vkdebugutils::getExeDir() / "objects" / "sponza" / "sponza_physics.glb";
 	auto path = assetPath("objects/test_scene.glb");
 	ll::LightLoaderOptions op{};
-	physicsManager.addStaticPhysicsObject(ll::loadFromFile(path, op));
-	physicsManager.addCharacterController(0, hyacinthEngine.m_assetDrawer.getAnimatedMeshRef("tp_character"));
+	std::unique_ptr<ll::LightMesh> worldObject = ll::loadFromFile(path, op);
+	physicsManager.addStaticPhysicsObject(worldObject);
+	physicsManager.addCharacterController(0, hyacinthEngine.m_assetDrawer.getAnimatedMeshRef("tp_character").get());
 
 	hyacinthEngine.p_netEntManager = &netClient.netEntManager;
 	netClient.netEntManager.inputAccumulator.id = 0;
@@ -239,7 +240,7 @@ int main() {
 	s.entities.push_back(*thisEnt);
 	netClient.netEntManager.selfSimBuffer.newPacket(s);
 	netClient.netEntManager.selfSimBuffer.newPacket(s);
-	netClient.netEntManager.setupFromServerPacket(s, hyacinthEngine.m_assetDrawer.getAnimatedMeshRef("tp_character"), hyacinthEngine.m_assetDrawer.getAnimatedMeshRef("flashbang"), 0, false); // dont spawn more entities
+	netClient.netEntManager.setupFromServerPacket(s, hyacinthEngine.m_assetDrawer.getAnimatedMeshRef("tp_character").get(), hyacinthEngine.m_assetDrawer.getAnimatedMeshRef("flashbang").get(), 0, false); // dont spawn more entities
 #endif
 	Time::setInitialTime();
 

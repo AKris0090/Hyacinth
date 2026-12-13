@@ -79,9 +79,9 @@ static ll::LightTexture loadTexture(const tg3_model& model, ll::L_TEXTURE_TYPE f
     return tex;
 }
 
-static void loadSkins(const tg3_model& model, ll::LightMesh* mesh) {
+static void loadSkins(const tg3_model& model, std::unique_ptr<ll::LightMesh>& mesh) {
     tg3_skin glTFSkin = model.skins[0];
-    mesh->jointMatrixSize = glTFSkin.joints_count * sizeof(glm::mat4);
+    mesh.get()->jointMatrixSize = glTFSkin.joints_count * sizeof(glm::mat4);
     ll::LightSkin& skinOut = mesh->skin;
 
     for (uint32_t i = 0; i < glTFSkin.joints_count; i++) {
@@ -106,7 +106,7 @@ static void loadSkins(const tg3_model& model, ll::LightMesh* mesh) {
     printProgress();
 }
 
-static void loadSingleAnimation(ll::LightMesh* meshToAddAnim, const tg3_model& model, size_t animIndex) {
+static void loadSingleAnimation(std::unique_ptr<ll::LightMesh>& meshToAddAnim, const tg3_model& model, size_t animIndex) {
     tg3_animation glTFAnimation = model.animations[animIndex];
     std::string animName = tg3StrtoString(glTFAnimation.name);
 
@@ -183,7 +183,7 @@ static void loadSingleAnimation(ll::LightMesh* meshToAddAnim, const tg3_model& m
     }
 }
 
-static void loadAnimations(const tg3_model& input, ll::LightMesh* mesh) {
+static void loadAnimations(const tg3_model& input, std::unique_ptr<ll::LightMesh>& mesh) {
     for (size_t i = 0; i < input.animations_count; i++)
     {
         loadSingleAnimation(mesh, input, i);
@@ -200,7 +200,7 @@ static int32_t findAttr(const tg3_primitive& p, const char* name) {
     return -1;
 }
 
-static void loadNode(const tg3_model& model, const tg3_node& nodeIn, ll::LightMesh* mesh, uint32_t nodeIndex, ll::LightNode* parent, uint32_t materialOffset) {
+static void loadNode(const tg3_model& model, const tg3_node& nodeIn, std::unique_ptr<ll::LightMesh>& mesh, uint32_t nodeIndex, ll::LightNode* parent, uint32_t materialOffset) {
     SMikkTSpaceContext mikktContext = { .m_pInterface = &MikkTInterface };
 
     ll::LightNode* node = new ll::LightNode();
@@ -414,10 +414,10 @@ static void loadNode(const tg3_model& model, const tg3_node& nodeIn, ll::LightMe
     printProgress();
 }
 
-ll::LightMesh* ll::loadFromFile(const std::string& filename, ll::LightLoaderOptions options) {
+std::unique_ptr<ll::LightMesh> ll::loadFromFile(const std::string& filename, ll::LightLoaderOptions options) {
     LPRINT("Loading from : " + filename);
 
-    ll::LightMesh* mesh = new ll::LightMesh();
+    std::unique_ptr<ll::LightMesh> mesh = std::make_unique<ll::LightMesh>();
     mesh->firstIndex = options.indexOffset;
     mesh->vertexOffset = options.vertexOffset;
 
@@ -506,7 +506,7 @@ ll::LightMesh* ll::loadFromFile(const std::string& filename, ll::LightLoaderOpti
     return mesh;
 }
 
-void ll::loadAnimation(const std::string& filename, const std::string& animName, ll::LightMesh* meshToAddAnim) {
+void ll::loadAnimation(const std::string& filename, const std::string& animName, std::unique_ptr<ll::LightMesh>& meshToAddAnim) {
     LPRINT("Loading from : " + filename);
 
     tinygltf3::Model model;
