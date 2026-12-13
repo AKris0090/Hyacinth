@@ -2,8 +2,8 @@
 
 void probeVisObjects::createProbeVisualizationStructures(VkDescriptorSetLayout& descSetLayout, VkDescriptorSetLayout& irradianceVisSetLayout, VkFormat depthFormat, SWChainImageFormat SWImageFormat, VkSampleCountFlagBits msaaSamples, uint32_t indexOffset, uint32_t vertexOffset, uint32_t numIndices) {
 	// create probe vis pipeline
-	pipelineUtil.addShader("shaders/probeVert.spv", VK_SHADER_STAGE_VERTEX_BIT);
-	pipelineUtil.addShader("shaders/probeFrag.spv", VK_SHADER_STAGE_FRAGMENT_BIT);
+	pipelineUtil.addShader(assetPath("shaders/probeVert.spv"), VK_SHADER_STAGE_VERTEX_BIT);
+	pipelineUtil.addShader(assetPath("shaders/probeFrag.spv"), VK_SHADER_STAGE_FRAGMENT_BIT);
 
 	pipelineUtil.setInputTopology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
 	pipelineUtil.setDefaultAttributes();

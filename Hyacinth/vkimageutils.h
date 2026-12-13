@@ -2,12 +2,27 @@
 
 #include <vulkan/vulkan.h>
 #include "vkdeviceutils.h"
-#include "vk_mem_alloc.h"
+#include "vma/vk_mem_alloc.h"
 #include <cmath>
 #include <algorithm>
 #include <array>
 
-struct VulkanImage {
+struct ImageState {
+	VkImageLayout layout = VK_IMAGE_LAYOUT_UNDEFINED;
+	VkPipelineStageFlags2 stage = VK_PIPELINE_STAGE_2_NONE;
+	VkAccessFlags2 access = VK_ACCESS_2_NONE;
+};
+
+namespace StateBin {
+	constexpr inline ImageState colorAttachment = { VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT };
+	constexpr inline ImageState depthAttachment = { VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT, VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT };
+	constexpr inline ImageState stencilAttachment = { VK_IMAGE_LAYOUT_STENCIL_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT, VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT };
+	constexpr inline ImageState shaderRead = { VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_READ_BIT };
+	constexpr inline ImageState present = { VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_NONE }; // this is so that the signal sema can wait on a non-none stage
+};
+
+class VulkanImage {
+public:
 	VkImage image;
 	VkImageView stencilImageView;
 	VkImageView imageView;
@@ -17,8 +32,10 @@ struct VulkanImage {
 	VkFormat imageFormat;
 	uint32_t mipLevels = 1;
 	uint32_t arrayLayers = 1;
+	ImageState state;
 
-	VkImageLayout layout = VK_IMAGE_LAYOUT_UNDEFINED;
+	void resetState();
+	void transitionImage(VkCommandBuffer& cmd, const ImageState& dstState, VkImageAspectFlags aspect);
 };
 
 namespace vkimageutils {
@@ -42,13 +59,6 @@ namespace vkimageutils {
 	VkRenderingAttachmentInfo	createShadowAttachmentInfo(VkImageView& view);
 	VulkanImage					createImageFromFloatData(uint32_t width, uint32_t height, VkFormat format, void* data);
 
-	// in rendering progress, avoids stalling whole pipeline
-	void						transitionImageGeneral(VkCommandBuffer& cmd, VulkanImage& image, VkImageLayout currentLayout, VkImageLayout newLayout, VkPipelineStageFlags2 srcStage, VkAccessFlags2 srcAccess, VkPipelineStageFlags2 dstStage, VkAccessFlags2 dstAccess, VkImageAspectFlags aspectMask);
-	void						transitionImageShaderRead(VkCommandBuffer& cmd, VulkanImage& image, VkImageAspectFlags aspectMask);
-	void						transitionImageDepthRead(VkCommandBuffer& cmd, VulkanImage& image);
-	void						transitionImagePresent(VkCommandBuffer& cmd, VulkanImage& image);
-	void						transitionDepthBackToWrite(VkCommandBuffer& cmd, VulkanImage& image); // TODO: one off transition, figure out how to circumnavigate this
-	void						transitionImageColorAttachment(VkCommandBuffer& cmd, VulkanImage& image, VkImageLayout dstLayout, VkImageAspectFlags aspectMask, bool swapchainImage = false);
-
+	void						transitionImage(VkCommandBuffer& cmd, VulkanImage& image, ImageState from, ImageState to, VkImageAspectFlags aspect);
 	void destroyImage(VulkanImage& image);
 }

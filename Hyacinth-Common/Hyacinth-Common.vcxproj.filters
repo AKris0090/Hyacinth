@@ -19,17 +19,11 @@
     <Filter Include="Header Files\ecs">
       <UniqueIdentifier>{21e811c1-d777-495f-8002-f3cf47ef1f2c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header Files\loader">
-      <UniqueIdentifier>{848b0cfb-d4cd-46b8-8a84-9cf45ab50dbf}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source Files\game">
       <UniqueIdentifier>{6f497e3a-a28e-4510-ac60-0a8dd3b89c30}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source Files\network">
       <UniqueIdentifier>{2fc9fa34-27bc-4dda-82c5-97d9846b011f}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source Files\loader">
-      <UniqueIdentifier>{ccbe9f2b-d65d-484f-8b76-9c3837d40866}</UniqueIdentifier>
     </Filter>
     <Filter Include="Header Files\game">
       <UniqueIdentifier>{7a08b3bb-d6bb-4d9f-90b7-bb6972b6b6b5}</UniqueIdentifier>
@@ -43,8 +37,11 @@
     <Filter Include="Header Files\game\extra">
       <UniqueIdentifier>{fc623ee8-9bab-49eb-b44f-c1cdaba7bec9}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Resource Files\mikktspace">
-      <UniqueIdentifier>{2089e9b4-423b-45cd-a2b2-bc34a4b92b19}</UniqueIdentifier>
+    <Filter Include="Source Files\light_loader">
+      <UniqueIdentifier>{ccbe9f2b-d65d-484f-8b76-9c3837d40866}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\light_loader">
+      <UniqueIdentifier>{848b0cfb-d4cd-46b8-8a84-9cf45ab50dbf}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -54,58 +51,52 @@
     <ClInclude Include="pch.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Build\Include\hyacinth_network.h">
+    <ClInclude Include="light_loader\light_loader.h">
+      <Filter>Header Files\light_loader</Filter>
+    </ClInclude>
+    <ClInclude Include="light_loader\light_common.h">
+      <Filter>Header Files\light_loader</Filter>
+    </ClInclude>
+    <ClInclude Include="network\hyacinth_network.h">
       <Filter>Header Files\network</Filter>
     </ClInclude>
-    <ClInclude Include="Build\Include\transform.h">
-      <Filter>Header Files\ecs</Filter>
-    </ClInclude>
-    <ClInclude Include="Build\Include\entity.h">
-      <Filter>Header Files\ecs</Filter>
-    </ClInclude>
-    <ClInclude Include="Build\Include\light_loader.h">
-      <Filter>Header Files\loader</Filter>
-    </ClInclude>
-    <ClInclude Include="Build\Include\animatedgameobject.h">
-      <Filter>Header Files\game\base</Filter>
-    </ClInclude>
-    <ClInclude Include="Build\Include\staticgameobject.h">
-      <Filter>Header Files\game\base</Filter>
-    </ClInclude>
-    <ClInclude Include="Build\Include\flashbang.h">
+    <ClInclude Include="flashbang.h">
       <Filter>Header Files\game</Filter>
     </ClInclude>
-    <ClInclude Include="Build\Include\tp_character.h">
+    <ClInclude Include="fp_arms.h">
       <Filter>Header Files\game</Filter>
     </ClInclude>
-    <ClInclude Include="Build\Include\bulletejector.h">
+    <ClInclude Include="pistol.h">
+      <Filter>Header Files\game</Filter>
+    </ClInclude>
+    <ClInclude Include="tp_character.h">
+      <Filter>Header Files\game</Filter>
+    </ClInclude>
+    <ClInclude Include="animatedgameobject.h">
+      <Filter>Header Files\game\base</Filter>
+    </ClInclude>
+    <ClInclude Include="staticgameobject.h">
+      <Filter>Header Files\game\base</Filter>
+    </ClInclude>
+    <ClInclude Include="bulletejector.h">
       <Filter>Header Files\game\extra</Filter>
     </ClInclude>
-    <ClInclude Include="Build\Include\mikktspace.h">
-      <Filter>Resource Files\mikktspace</Filter>
+    <ClInclude Include="ecs\entity.h">
+      <Filter>Header Files\ecs</Filter>
     </ClInclude>
-    <ClInclude Include="Build\Include\tangentHelper.h">
-      <Filter>Resource Files\mikktspace</Filter>
+    <ClInclude Include="ecs\transform.h">
+      <Filter>Header Files\ecs</Filter>
     </ClInclude>
-    <ClInclude Include="Build\Include\light_common.h">
-      <Filter>Header Files\loader</Filter>
+    <ClInclude Include="light_loader\tangentHelper.h">
+      <Filter>Header Files\light_loader</Filter>
     </ClInclude>
-    <ClInclude Include="Build\Include\fp_arms.h">
-      <Filter>Header Files\game</Filter>
-    </ClInclude>
-    <ClInclude Include="Build\Include\pistol.h">
-      <Filter>Header Files\game</Filter>
+    <ClInclude Include="assets_helper.h">
+      <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
       <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="hyacinth_network.cpp">
-      <Filter>Source Files\network</Filter>
-    </ClCompile>
-    <ClCompile Include="light_loader.cpp">
-      <Filter>Source Files\loader</Filter>
     </ClCompile>
     <ClCompile Include="animatedgameobject.cpp">
       <Filter>Source Files\game\base</Filter>
@@ -122,14 +113,20 @@
     <ClCompile Include="bulletejector.cpp">
       <Filter>Source Files\game</Filter>
     </ClCompile>
-    <ClCompile Include="mikktspace\mikktspace.cpp">
-      <Filter>Resource Files\mikktspace</Filter>
-    </ClCompile>
     <ClCompile Include="fp_arms.cpp">
       <Filter>Source Files\game</Filter>
     </ClCompile>
     <ClCompile Include="pistol.cpp">
       <Filter>Source Files\game</Filter>
+    </ClCompile>
+    <ClCompile Include="light_loader\light_loader.cpp">
+      <Filter>Source Files\light_loader</Filter>
+    </ClCompile>
+    <ClCompile Include="network\hyacinth_network.cpp">
+      <Filter>Source Files\network</Filter>
+    </ClCompile>
+    <ClCompile Include="..\third_party\mikktspace\mikktspace.cpp">
+      <Filter>Resource Files</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

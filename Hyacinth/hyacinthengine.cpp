@@ -9,7 +9,8 @@
 #endif
 
 #include "hyacinthengine.h"
-#include "vk_mem_alloc.h"
+#include "vma/vk_mem_alloc.h"
+#include "assets_helper.h"
 
 void HyacinthEngine::createInstance()
 {
@@ -32,14 +33,14 @@ void HyacinthEngine::createInstance()
 	requiredExtensions.assign(extensions, extensions + extensionCount);
     requiredExtensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
 
+    VkDebugUtilsMessengerCreateInfoEXT debugCreateInfo{};
+
     if (enableValLayers) {
         if (!vkdebugutils::CheckValLayerSupport()) {
             throw std::runtime_error("Validation layers requested, but not available!");
 		}
 
         requiredExtensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
-
-        VkDebugUtilsMessengerCreateInfoEXT debugCreateInfo{};
 
         vkdebugutils::PopulateDebugMessengerCreateInfo(debugCreateInfo);
         instanceCInfo.pNext = (VkDebugUtilsMessengerCreateInfoEXT*)&debugCreateInfo;
@@ -325,8 +326,8 @@ void HyacinthEngine::createSyncObjects()
 
 void HyacinthEngine::createGraphicsPipeline()
 {
-    m_pipelineUtil.addShader("shaders/vert.spv", VK_SHADER_STAGE_VERTEX_BIT);
-    m_pipelineUtil.addShader("shaders/frag.spv", VK_SHADER_STAGE_FRAGMENT_BIT);
+    m_pipelineUtil.addShader(assetPath("shaders/vert.spv"), VK_SHADER_STAGE_VERTEX_BIT);
+    m_pipelineUtil.addShader(assetPath("shaders/frag.spv"), VK_SHADER_STAGE_FRAGMENT_BIT);
 
 	m_pipelineUtil.setInputTopology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
     m_pipelineUtil.setDefaultAttributes();
@@ -391,8 +392,8 @@ void HyacinthEngine::createGraphicsPipeline()
 
 void HyacinthEngine::createViewModelPipeline()
 {
-    m_viewModelPipelineUtil.addShader("shaders/viewModelVert.spv", VK_SHADER_STAGE_VERTEX_BIT);
-    m_viewModelPipelineUtil.addShader("shaders/frag.spv", VK_SHADER_STAGE_FRAGMENT_BIT);
+    m_viewModelPipelineUtil.addShader(assetPath("shaders/viewModelVert.spv"), VK_SHADER_STAGE_VERTEX_BIT);
+    m_viewModelPipelineUtil.addShader(assetPath("shaders/frag.spv"), VK_SHADER_STAGE_FRAGMENT_BIT);
 
     m_viewModelPipelineUtil.setInputTopology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
     m_viewModelPipelineUtil.setDefaultAttributes();
@@ -460,13 +461,13 @@ void HyacinthEngine::createCompSkinPipeline() {
     range.offset = 0;
     range.size = sizeof(computeSkinPushConstant);
     range.stageFlags = VK_SHADER_STAGE_COMPUTE_BIT;
-    m_computeSkinPipeline = vkpipelineutils::createComputePipeline(nullptr, 0, &range, 1, "shaders/compSkin.spv");
+    m_computeSkinPipeline = vkpipelineutils::createComputePipeline(nullptr, 0, &range, 1, assetPath("shaders/compSkin.spv"));
 }
 
 void HyacinthEngine::createCompositePipeline()
 {
-    m_compositePipelineUtil.addShader("shaders/quadVert.spv", VK_SHADER_STAGE_VERTEX_BIT);
-    m_compositePipelineUtil.addShader("shaders/composite.spv", VK_SHADER_STAGE_FRAGMENT_BIT);
+    m_compositePipelineUtil.addShader(assetPath("shaders/quadVert.spv"), VK_SHADER_STAGE_VERTEX_BIT);
+    m_compositePipelineUtil.addShader(assetPath("shaders/composite.spv"), VK_SHADER_STAGE_FRAGMENT_BIT);
 
     m_compositePipelineUtil.setInputTopology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
     m_compositePipelineUtil.setDefaultAttributes();
@@ -511,8 +512,8 @@ void HyacinthEngine::createCompositePipeline()
 
 void HyacinthEngine::createFXAAPipeline()
 {
-    m_fxaaPipelineUtil.addShader("shaders/quadVert.spv", VK_SHADER_STAGE_VERTEX_BIT);
-    m_fxaaPipelineUtil.addShader("shaders/fxaaFrag.spv", VK_SHADER_STAGE_FRAGMENT_BIT);
+    m_fxaaPipelineUtil.addShader(assetPath("shaders/quadVert.spv"), VK_SHADER_STAGE_VERTEX_BIT);
+    m_fxaaPipelineUtil.addShader(assetPath("shaders/fxaaFrag.spv"), VK_SHADER_STAGE_FRAGMENT_BIT);
 
     m_fxaaPipelineUtil.setInputTopology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
     m_fxaaPipelineUtil.setDefaultAttributes();
@@ -564,8 +565,8 @@ void HyacinthEngine::createFXAAPipeline()
 
 void HyacinthEngine::createDDGIVolumePipeline()
 {
-    m_volumeStencilPipeline.addShader("shaders/volumeVert.spv", VK_SHADER_STAGE_VERTEX_BIT);
-    m_volumeStencilPipeline.addShader("shaders/ddgiStencilFrag.spv", VK_SHADER_STAGE_FRAGMENT_BIT);
+    m_volumeStencilPipeline.addShader(assetPath("shaders/volumeVert.spv"), VK_SHADER_STAGE_VERTEX_BIT);
+    m_volumeStencilPipeline.addShader(assetPath("shaders/ddgiStencilFrag.spv"), VK_SHADER_STAGE_FRAGMENT_BIT);
 
     m_volumeStencilPipeline.setInputTopology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
     m_volumeStencilPipeline.setDefaultAttributes();
@@ -626,8 +627,8 @@ void HyacinthEngine::createDDGIVolumePipeline()
 
 void HyacinthEngine::createDDGIPipeline()
 {
-    m_ddgiPipelineUtil.addShader("shaders/quadVert.spv", VK_SHADER_STAGE_VERTEX_BIT);
-    m_ddgiPipelineUtil.addShader("shaders/ddgiFrag.spv", VK_SHADER_STAGE_FRAGMENT_BIT);
+    m_ddgiPipelineUtil.addShader(assetPath("shaders/quadVert.spv"), VK_SHADER_STAGE_VERTEX_BIT);
+    m_ddgiPipelineUtil.addShader(assetPath("shaders/ddgiFrag.spv"), VK_SHADER_STAGE_FRAGMENT_BIT);
 
     m_ddgiPipelineUtil.setInputTopology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
     m_ddgiPipelineUtil.setDefaultAttributes();
@@ -687,51 +688,51 @@ void HyacinthEngine::createDDGIPipeline()
 }
 
 void HyacinthEngine::loadAssets() {
-    auto path = vkdebugutils::getExeDir() / "objects" / "test_scene.glb";
-    // auto path = vkdebugutils::getExeDir() / "objects" / "sponza" / "sponza.gltf";
+    auto path = assetPath("objects/test_scene.glb");
+    // auto path = assetPath("objects" / "sponza" / "sponza.gltf";
 
-    auto originSpherePath = vkdebugutils::getExeDir() / "objects" / "sphere.glb";
-    auto sphereTestPath = vkdebugutils::getExeDir() / "objects" / "sphereTest.glb";
-    auto helmetPath = vkdebugutils::getExeDir() / "objects" / "DamagedHelmet.glb";
-    auto staticPistolPath = vkdebugutils::getExeDir() / "objects" / "1911_Assembly.glb";
-    auto thirdPersonCharacterPath = vkdebugutils::getExeDir() / "objects" / "char_skinned2.glb";
-    auto firstPersonCharacterPath = vkdebugutils::getExeDir() / "objects" / "char_fp6.glb";
-    auto altArmsPath = vkdebugutils::getExeDir() / "objects" / "fpshands.glb";
-    auto pistolPath = vkdebugutils::getExeDir() / "objects" / "gun2.glb";
-    auto tracerPath = vkdebugutils::getExeDir() / "objects" / "tracer.glb";
-    auto flashPath = vkdebugutils::getExeDir() / "objects" / "flash.glb";
-    auto carPath = vkdebugutils::getExeDir() / "objects" / "GTR+35.glb";
+    auto originSpherePath = assetPath("objects/sphere.glb");
+    auto sphereTestPath = assetPath("objects/sphereTest.glb");
+    auto helmetPath = assetPath("objects/DamagedHelmet.glb");
+    auto staticPistolPath = assetPath("objects/1911_Assembly.glb");
+    auto thirdPersonCharacterPath = assetPath("objects/char_skinned2.glb");
+    auto firstPersonCharacterPath = assetPath("objects/char_fp6.glb");
+    auto altArmsPath = assetPath("objects/fpshands.glb");
+    auto pistolPath = assetPath("objects/gun2.glb");
+    auto tracerPath = assetPath("objects/tracer.glb");
+    auto flashPath = assetPath("objects/flash.glb");
+    auto carPath = assetPath("objects/GTR+35.glb");
 
-    // auto betterArmsPath = vkdebugutils::getExeDir() / "objects" / "new arms" / "fpsarms2.glb";
-    // auto betterPistolPath = vkdebugutils::getExeDir() / "objects" / "new arms" / "pistol2.glb";
+    // auto betterArmsPath = assetPath("objects" / "new arms" / "fpsarms2.glb";
+    // auto betterPistolPath = assetPath("objects" / "new arms" / "pistol2.glb";
 
-    auto betterArmsPath = vkdebugutils::getExeDir() / "objects" / "new arms" / "ARMS_MESH_AND_ANIMS" / "arms_base.glb";
-    auto betterPistolPath = vkdebugutils::getExeDir() / "objects" / "new arms" / "PISTOL_MESH_AND_ANIMS" / "pistol_base.glb";
+    auto betterArmsPath = assetPath("objects/new arms/ARMS_MESH_AND_ANIMS/arms_base.glb");
+    auto betterPistolPath = assetPath("objects/new arms/PISTOL_MESH_AND_ANIMS/pistol_base.glb");
 
     m_assetDrawer.addDummyTextures();
     m_assetDrawer.addUITextures();
 
-    m_assetDrawer.loadMesh(path.string(), "world", false, true);
-    m_assetDrawer.loadMesh(originSpherePath.string(), "sphere", false, false);
-    m_assetDrawer.loadMesh(tracerPath.string(), "tracer", false, true);
-    m_assetDrawer.loadMesh(flashPath.string(), "flashbang", true, true);
-    m_assetDrawer.loadMesh(thirdPersonCharacterPath.string(), "tp_character", true, true);
+    m_assetDrawer.loadMesh(path, "world", false, true);
+    m_assetDrawer.loadMesh(originSpherePath, "sphere", false, false);
+    m_assetDrawer.loadMesh(tracerPath, "tracer", false, true);
+    m_assetDrawer.loadMesh(flashPath, "flashbang", true, true);
+    m_assetDrawer.loadMesh(thirdPersonCharacterPath, "tp_character", true, true);
 
-    m_assetDrawer.loadMesh(betterArmsPath.string(), "fp_arms", true, true);
-    auto armsIdlePath = vkdebugutils::getExeDir() / "objects" / "new arms" / "ARMS_MESH_AND_ANIMS" / "anim_arms_idle.glb";
-    m_assetDrawer.loadAnimation("fp_arms", armsIdlePath.string(), "Idle");
-    auto armsWalkPath = vkdebugutils::getExeDir() / "objects" / "new arms" / "ARMS_MESH_AND_ANIMS" / "anim_arms_walk.glb";
-    m_assetDrawer.loadAnimation("fp_arms", armsWalkPath.string(), "Walk Loop");
-    auto armsCrouchIdlePath = vkdebugutils::getExeDir() / "objects" / "new arms" / "ARMS_MESH_AND_ANIMS" / "anim_arms_crouch_idle.glb";
-    m_assetDrawer.loadAnimation("fp_arms", armsCrouchIdlePath.string(), "Crouch Loop");
+    m_assetDrawer.loadMesh(betterArmsPath, "fp_arms", true, true);
+    auto armsIdlePath = assetPath("objects/new arms/ARMS_MESH_AND_ANIMS/anim_arms_idle.glb");
+    m_assetDrawer.loadAnimation("fp_arms", armsIdlePath, "Idle");
+    auto armsWalkPath = assetPath("objects/new arms/ARMS_MESH_AND_ANIMS/anim_arms_walk.glb");
+    m_assetDrawer.loadAnimation("fp_arms", armsWalkPath, "Walk Loop");
+    auto armsCrouchIdlePath = assetPath("objects/new arms/ARMS_MESH_AND_ANIMS/anim_arms_crouch_idle.glb");
+    m_assetDrawer.loadAnimation("fp_arms", armsCrouchIdlePath, "Crouch Loop");
 
-    m_assetDrawer.loadMesh(betterPistolPath.string(), "pistol", true, true);
-    auto pistolIdlePath = vkdebugutils::getExeDir() / "objects" / "new arms" / "PISTOL_MESH_AND_ANIMS" / "anim_pistol_idle.glb";
-    m_assetDrawer.loadAnimation("pistol", pistolIdlePath.string(), "m1911 idle");
-    auto pistolWalkPath = vkdebugutils::getExeDir() / "objects" / "new arms" / "PISTOL_MESH_AND_ANIMS" / "anim_pistol_walk.glb";
-    m_assetDrawer.loadAnimation("pistol", pistolWalkPath.string(), "Walk Loop M1911");
-    auto pistolCrouchIdlePath = vkdebugutils::getExeDir() / "objects" / "new arms" / "PISTOL_MESH_AND_ANIMS" / "anim_pistol_crouch_idle.glb";
-    m_assetDrawer.loadAnimation("pistol", pistolCrouchIdlePath.string(), "Crouch Loop m1911");
+    m_assetDrawer.loadMesh(betterPistolPath, "pistol", true, true);
+    auto pistolIdlePath = assetPath("objects/new arms/PISTOL_MESH_AND_ANIMS/anim_pistol_idle.glb");
+    m_assetDrawer.loadAnimation("pistol", pistolIdlePath, "m1911 idle");
+    auto pistolWalkPath = assetPath("objects/new arms/PISTOL_MESH_AND_ANIMS/anim_pistol_walk.glb");
+    m_assetDrawer.loadAnimation("pistol", pistolWalkPath, "Walk Loop M1911");
+    auto pistolCrouchIdlePath = assetPath("objects/new arms/PISTOL_MESH_AND_ANIMS/anim_pistol_crouch_idle.glb");
+    m_assetDrawer.loadAnimation("pistol", pistolCrouchIdlePath, "Crouch Loop m1911");
 
     // m_assetDrawer.loadMesh(firstPersonCharacterPath.string(), "fp_arms", true, true);
     // m_assetDrawer.loadMesh(pistolPath.string(), "pistol", true, true);
@@ -864,7 +865,7 @@ void HyacinthEngine::setupImGUI()
     init_info.QueueFamily = m_qfIndices.graphicsFamily.value();
     init_info.Queue = m_graphicsQueue;
     init_info.UseDynamicRendering = true;
-    init_info.DescriptorPoolSize = IMGUI_IMPL_VULKAN_MINIMUM_IMAGE_SAMPLER_POOL_SIZE;
+    init_info.DescriptorPoolSize = 64;
     init_info.MinImageCount = static_cast<uint32_t>(m_swapChainImages.size());
     init_info.ImageCount = static_cast<uint32_t>(m_swapChainImages.size());
     init_info.Allocator = nullptr;
@@ -909,7 +910,7 @@ void HyacinthEngine::init()
 
     m_owDDGIHelper.setup(&m_rtHelper, m_skyboxHelper.m_skyboxImage, m_textureSetLayout);
 
-    LightMesh* sphereMesh = m_assetDrawer.getStaticMeshRef("sphere");
+    ll::LightMesh* sphereMesh = m_assetDrawer.getStaticMeshRef("sphere");
     m_owDDGIHelper.m_probeVis.createProbeVisualizationStructures(m_descriptorSetLayout, m_owDDGIHelper.m_irradianceVisSetLayout, m_gBuffers[0].depth.imageFormat, m_swImageFormat, m_msaaSamples, sphereMesh->firstIndex, sphereMesh->vertexOffset, sphereMesh->indexCount);
 	m_owDDGIHelper.m_volumeVis.createVolumeVisualizationStructures(m_descriptorSetLayout, m_gBuffers[0].depth.imageFormat, m_swImageFormat, m_msaaSamples);
 
@@ -970,6 +971,7 @@ void HyacinthEngine::addAnimatedGameObject(HAnimatedGameObject* gameObjectRef) {
 }
 
 void HyacinthEngine::generateRenderList() {
+    vkdeviceutils::clearDeletionQueue(m_frameIndex);
     m_renderList.clear();
     m_frameData[m_frameIndex].numViewModelDrawCommands = 0;
 
@@ -1057,9 +1059,9 @@ void HyacinthEngine::generateRenderList() {
     m_frameData[m_frameIndex].numDynamicDrawCommands = static_cast<uint32_t>(m_renderList.size()) - (m_frameData[m_frameIndex].dynamicDrawCommandOffset);
 
     if (m_frameData[m_frameIndex].m_skinnedVertexBuffer.info.size < (animatedVertexOffset * sizeof(Vertex))) {
-        vkdeviceutils::resizeBuffer(m_frameData[m_frameIndex].m_skinnedVertexBuffer, (animatedVertexOffset * sizeof(Vertex)));
+        vkdeviceutils::resizeBuffer(m_frameData[m_frameIndex].m_skinnedVertexBuffer, (animatedVertexOffset * sizeof(Vertex)), m_frameIndex);
     }
-    vkdeviceutils::updateBuffer(m_frameData[m_frameIndex].m_renderListBuffer, m_renderList.size() * sizeof(HRenderCall), m_renderList.data());
+    vkdeviceutils::updateBuffer(m_frameData[m_frameIndex].m_renderListBuffer, m_renderList.size() * sizeof(HRenderCall), m_renderList.data(), m_frameIndex);
 }
 
 void HyacinthEngine::generateDrawCommands() {
@@ -1081,9 +1083,9 @@ void HyacinthEngine::generateDrawCommands() {
         drawIndex++;
     }
 
-    vkdeviceutils::updateBuffer(m_frameData[m_frameIndex].m_indirectDrawBuffer, m_drawCommands.size() * sizeof(VkDrawIndexedIndirectCommand), m_drawCommands.data());
+    vkdeviceutils::updateBuffer(m_frameData[m_frameIndex].m_indirectDrawBuffer, m_drawCommands.size() * sizeof(VkDrawIndexedIndirectCommand), m_drawCommands.data(), m_frameIndex);
     for (int i = 0; i < SHADOW_MAP_CASCADE_COUNT; i++) {
-        vkdeviceutils::updateBuffer(m_shadowHelper.m_cascades[i].cascadeDrawBuffer, m_drawCommands.size() * sizeof(VkDrawIndexedIndirectCommand), m_drawCommands.data());
+        vkdeviceutils::updateBuffer(m_shadowHelper.m_cascades[i].cascadeDrawBuffer, m_drawCommands.size() * sizeof(VkDrawIndexedIndirectCommand), m_drawCommands.data(), m_frameIndex);
     }
 }
 
@@ -1092,7 +1094,7 @@ void HyacinthEngine::update() {
 		m_showImGui = !m_showImGui;
     }
 
-    LightMesh* worldMeshRef = m_assetDrawer.getStaticMeshRef("world");
+    ll::LightMesh* worldMeshRef = m_assetDrawer.getStaticMeshRef("world");
     AABB worldBounds{};
     worldBounds.min = worldMeshRef->bounds.min;
     worldBounds.max = worldMeshRef->bounds.max;
@@ -1161,15 +1163,17 @@ int HyacinthEngine::setupDraw()
     VK_CHECK(vkResetCommandBuffer(cmd, 0));
     vkdeviceutils::beginCommandBuffer(cmd);
 
-    vkimageutils::transitionImageColorAttachment(cmd, m_gBuffers[m_swImageIndex].albedo, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_ASPECT_COLOR_BIT);
-    vkimageutils::transitionImageColorAttachment(cmd, m_gBuffers[m_swImageIndex].normal, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_ASPECT_COLOR_BIT);
-    vkimageutils::transitionImageColorAttachment(cmd, m_gBuffers[m_swImageIndex].AMR, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_ASPECT_COLOR_BIT);
-    vkimageutils::transitionImageColorAttachment(cmd, m_gBuffers[m_swImageIndex].ddgiImage, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_ASPECT_COLOR_BIT);
-    vkimageutils::transitionImageColorAttachment(cmd, m_gBuffers[m_swImageIndex].compositeImage, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_ASPECT_COLOR_BIT);
-    vkimageutils::transitionImageColorAttachment(cmd, m_gBuffers[m_swImageIndex].depth, VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL, VK_IMAGE_ASPECT_DEPTH_BIT);
-    vkimageutils::transitionImageColorAttachment(cmd, m_gBuffers[m_swImageIndex].depth, VK_IMAGE_LAYOUT_STENCIL_ATTACHMENT_OPTIMAL, VK_IMAGE_ASPECT_STENCIL_BIT);
+    m_gBuffers[m_swImageIndex].albedo.transitionImage(cmd, StateBin::colorAttachment, VK_IMAGE_ASPECT_COLOR_BIT);
+    m_gBuffers[m_swImageIndex].normal.transitionImage(cmd, StateBin::colorAttachment, VK_IMAGE_ASPECT_COLOR_BIT);
+    m_gBuffers[m_swImageIndex].AMR.transitionImage(cmd, StateBin::colorAttachment, VK_IMAGE_ASPECT_COLOR_BIT);
+    m_gBuffers[m_swImageIndex].ddgiImage.transitionImage(cmd, StateBin::colorAttachment, VK_IMAGE_ASPECT_COLOR_BIT);
+    m_gBuffers[m_swImageIndex].compositeImage.transitionImage(cmd, StateBin::colorAttachment, VK_IMAGE_ASPECT_COLOR_BIT);
+    m_gBuffers[m_swImageIndex].depth.transitionImage(cmd, StateBin::depthAttachment, VK_IMAGE_ASPECT_DEPTH_BIT);
+    vkimageutils::transitionImage(cmd, m_gBuffers[m_swImageIndex].depth, { VK_IMAGE_LAYOUT_UNDEFINED, VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT, VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT }, StateBin::stencilAttachment, VK_IMAGE_ASPECT_STENCIL_BIT); // has to be undefined to stencil attachment
     
-    vkimageutils::transitionImageColorAttachment(cmd, m_swapChainImages[m_swImageIndex], VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_ASPECT_COLOR_BIT, true);
+    ImageState swState{};
+    swState.stage = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
+    vkimageutils::transitionImage(cmd, m_swapChainImages[m_swImageIndex], swState, StateBin::colorAttachment, VK_IMAGE_ASPECT_COLOR_BIT);
 
     VkDeviceSize offsets[] = { 0 };
     vkCmdBindVertexBuffers(cmd, 0, 1, &m_assetDrawer.g_vertexBuffer.buffer, offsets);
@@ -1377,12 +1381,12 @@ void HyacinthEngine::draw() {
     depInfo.pBufferMemoryBarriers = shadowBufferBarrier.data();
     
     vkCmdPipelineBarrier2(cmd, &depInfo); // barrier for shadow cascades
-
+    
     // shadows
     {
         m_shadowHelper.drawShadowMaps(cmd, m_frameData[m_frameIndex].numWorldDrawCommands, m_frameData[m_frameIndex].dynamicDrawCommandOffset, m_frameData[m_frameIndex].numDynamicDrawCommands, m_frameIndex, m_frameData[m_frameIndex].m_renderListBuffer.gpuAddress, m_assetDrawer.g_vertexBuffer, m_frameData[m_frameIndex].m_skinnedVertexBuffer);
     }
-
+    
     VkBufferMemoryBarrier2 barrier{};
     barrier.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2;
     barrier.srcStageMask = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
@@ -1391,7 +1395,7 @@ void HyacinthEngine::draw() {
     barrier.dstAccessMask = VK_ACCESS_2_INDIRECT_COMMAND_READ_BIT;
     barrier.size = VK_WHOLE_SIZE;
     barrier.buffer = m_frameData[m_frameIndex].m_indirectDrawBuffer.buffer;
-
+    
     VkDependencyInfo depInfoMain{};
     depInfoMain.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
     depInfoMain.bufferMemoryBarrierCount = 1;
@@ -1411,64 +1415,65 @@ void HyacinthEngine::draw() {
         renderingInfo.pStencilAttachment = &stencilAttachment;
         VK_LABEL(cmd, "G Buffer Pass");
         vkCmdBeginRendering(cmd, &renderingInfo);
-
+    
         std::array<VkDescriptorSet, 3> sets = { m_frameData[m_frameIndex].uniformDescriptorSet, m_frameData[m_frameIndex].shadowDescriptorSet, m_textureSet };
-
+    
         // bind view model pipeline
         vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, m_viewModelPipelineUtil.m_pipeline.pipeline); // world pipeline
         vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, m_viewModelPipelineUtil.m_pipeline.layout, 0, static_cast<uint32_t>(sets.size()), sets.data(), 0, nullptr);
         vkCmdPushConstants(cmd, m_viewModelPipelineUtil.m_pipeline.layout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(GPUDrawPushConstants), &pushConstants);
         vkCmdSetViewport(cmd, 0, 1, &viewport);
         vkCmdSetScissor(cmd, 0, 1, &scissor);
-
+    
         // draw view model
         vkCmdBindVertexBuffers(cmd, 0, 1, &m_frameData[m_frameIndex].m_skinnedVertexBuffer.buffer, offsets);
         vkCmdDrawIndexedIndirect(cmd, m_frameData[m_frameIndex].m_indirectDrawBuffer.buffer, sizeof(VkDrawIndexedIndirectCommand) * m_frameData[m_frameIndex].viewModelDrawCommandOffset, m_frameData[m_frameIndex].numViewModelDrawCommands, sizeof(VkDrawIndexedIndirectCommand));
         vkCmdBindVertexBuffers(cmd, 0, 1, &m_assetDrawer.g_vertexBuffer.buffer, offsets);
-
+    
         vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, m_pipelineUtil.m_pipeline.pipeline); // world pipeline
         vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, m_pipelineUtil.m_pipeline.layout, 0, static_cast<uint32_t>(sets.size()), sets.data(), 0, nullptr);
         vkCmdPushConstants(cmd, m_pipelineUtil.m_pipeline.layout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(GPUDrawPushConstants), &pushConstants);
-
+    
         // draw world
         vkCmdDrawIndexedIndirect(cmd, m_frameData[m_frameIndex].m_indirectDrawBuffer.buffer, 0, m_frameData[m_frameIndex].numWorldDrawCommands, sizeof(VkDrawIndexedIndirectCommand));
-
+    
         // draw animated objects
         vkCmdBindVertexBuffers(cmd, 0, 1, &m_frameData[m_frameIndex].m_skinnedVertexBuffer.buffer, offsets);
         vkCmdDrawIndexedIndirect(cmd, m_frameData[m_frameIndex].m_indirectDrawBuffer.buffer, sizeof(VkDrawIndexedIndirectCommand) * (m_frameData[m_frameIndex].dynamicDrawCommandOffset), m_frameData[m_frameIndex].numDynamicDrawCommands, sizeof(VkDrawIndexedIndirectCommand));
         vkCmdBindVertexBuffers(cmd, 0, 1, &m_assetDrawer.g_vertexBuffer.buffer, offsets);
-
+    
         vkCmdEndRendering(cmd);
+        m_gBuffers[m_swImageIndex].depth.state.stage = VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT;
         VK_LABEL_END(cmd);
     }
 
-    vkimageutils::transitionImageDepthRead(cmd, m_gBuffers[m_swImageIndex].depth);
-    vkimageutils::transitionImageShaderRead(cmd, m_gBuffers[m_swImageIndex].albedo, VK_IMAGE_ASPECT_COLOR_BIT);
-    vkimageutils::transitionImageShaderRead(cmd, m_gBuffers[m_swImageIndex].normal, VK_IMAGE_ASPECT_COLOR_BIT);
-
+    m_gBuffers[m_swImageIndex].depth.transitionImage(cmd, { VK_IMAGE_LAYOUT_DEPTH_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_READ_BIT }, VK_IMAGE_ASPECT_DEPTH_BIT);
+    m_gBuffers[m_swImageIndex].albedo.transitionImage(cmd, StateBin::shaderRead, VK_IMAGE_ASPECT_COLOR_BIT);
+    m_gBuffers[m_swImageIndex].normal.transitionImage(cmd, StateBin::shaderRead, VK_IMAGE_ASPECT_COLOR_BIT);
+    
     {
         VK_LABEL(cmd, "AO Pass");
         m_ambientHelper.drawAO(cmd, m_swImageIndex, m_gBuffers[m_swImageIndex].m_compositeSet, m_frameData[m_frameIndex].uniformDescriptorSet, m_gBuffers[m_swImageIndex].AMR, m_swImageFormat);
         VK_LABEL_END(cmd);
     }
-
+    
     {
         VK_LABEL(cmd, "Specular Trace Pass");
         m_specularTraceHelper.traceScene(cmd, m_swImageIndex, m_assetDrawer.g_vertexBuffer.gpuAddress, m_assetDrawer.g_indexBuffer.gpuAddress, m_frameData[m_frameIndex].m_renderListBuffer.gpuAddress, m_assetDrawer.materialInfoBuffer.gpuAddress, m_gBuffers[m_swImageIndex].m_compositeSet, m_frameData[m_frameIndex].uniformDescriptorSet, m_textureSet, m_camera.m_transform.position, m_swImageFormat.extent);
         VK_LABEL_END(cmd);
     }
-
-    vkimageutils::transitionImageShaderRead(cmd, m_gBuffers[m_swImageIndex].AMR, VK_IMAGE_ASPECT_COLOR_BIT);
-
+    
+    m_gBuffers[m_swImageIndex].AMR.transitionImage(cmd, StateBin::shaderRead, VK_IMAGE_ASPECT_COLOR_BIT);
+    
     {
         VK_LABEL(cmd, "DDGI Pass");
-
+    
         ComputePushConstant ddgiPushConstant{};
         ddgiPushConstant.volumeDataAddress = m_owDDGIHelper.volumeDataBuffer.gpuAddress;
-
+    
         for (int i = static_cast<int>(m_owDDGIHelper.m_probeVolumes.size() - 1); i >= 0; i--) {
             ddgiPushConstant.volumeIndex = i;
-
+    
             volumeStencilPushConstant vsPushConstant{};
             vsPushConstant.volumeTransformAddress = m_owDDGIHelper.m_volumeVis.volumeTransformBuffers[m_frameIndex].gpuAddress;
             vsPushConstant.volumeIndex = i;
@@ -1506,9 +1511,9 @@ void HyacinthEngine::draw() {
         }
         VK_LABEL_END(cmd);
     }
-
-    vkimageutils::transitionImageShaderRead(cmd, m_gBuffers[m_swImageIndex].ddgiImage, VK_IMAGE_ASPECT_COLOR_BIT);
-
+    
+    m_gBuffers[m_swImageIndex].ddgiImage.transitionImage(cmd, StateBin::shaderRead, VK_IMAGE_ASPECT_COLOR_BIT);
+    
     { 
         VK_LABEL(cmd, "Skybox Pass");
         vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, m_skyboxHelper.m_skyboxPipelineUtil.m_pipeline.pipeline);
@@ -1522,7 +1527,7 @@ void HyacinthEngine::draw() {
         vkCmdEndRendering(cmd);
         VK_LABEL_END(cmd);
     }
-
+    
     {
         VK_LABEL(cmd, "Composite Pass");
         vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, m_compositePipelineUtil.m_pipeline.pipeline);
@@ -1537,12 +1542,12 @@ void HyacinthEngine::draw() {
         vkCmdEndRendering(cmd);
         VK_LABEL_END(cmd);
     }
-
-    vkimageutils::transitionDepthBackToWrite(cmd, m_gBuffers[m_swImageIndex].depth);
-
+    
+    m_gBuffers[m_swImageIndex].depth.transitionImage(cmd, { VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT, VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT }, VK_IMAGE_ASPECT_DEPTH_BIT);
+    
     {
         VK_LABEL(cmd, "Decal Pass");
-
+    
         decalPushConstant decalPC{
             .renderCallBuffer = m_frameData[m_frameIndex].m_renderListBuffer.gpuAddress,
             .materialBuffer = m_assetDrawer.materialInfoBuffer.gpuAddress
@@ -1578,9 +1583,9 @@ void HyacinthEngine::draw() {
         vkCmdEndRendering(cmd);
         VK_LABEL_END(cmd);
     }
-
-    vkimageutils::transitionImageShaderRead(cmd, m_gBuffers[m_swImageIndex].compositeImage, VK_IMAGE_ASPECT_COLOR_BIT);
-
+    
+    m_gBuffers[m_swImageIndex].compositeImage.transitionImage(cmd, StateBin::shaderRead, VK_IMAGE_ASPECT_COLOR_BIT);
+    
     {
         glm::vec2 invSS = 1.f / glm::vec2(m_swImageFormat.extent.width, m_swImageFormat.extent.height);
         VK_LABEL(cmd, "FXAA Pass");
@@ -1597,28 +1602,28 @@ void HyacinthEngine::draw() {
         vkCmdEndRendering(cmd);
         VK_LABEL_END(cmd);
     }
-
-    {
-        m_outlineHelper.drawEdges(cmd, m_swImageIndex, m_frameData[m_frameIndex].uniformDescriptorSet, m_gBuffers[m_swImageIndex].m_compositeSet, m_gBuffers[m_swImageIndex].depth, m_gBuffers[m_swImageIndex].AMR, m_swImageFormat.extent, m_frameData[m_frameIndex].m_renderListBuffer.gpuAddress, m_assetDrawer.materialInfoBuffer.gpuAddress, m_stencilDrawList, m_frameData[m_frameIndex].m_skinnedVertexBuffer);
-        // rebind default vertex buffer
-        VkDeviceSize offsets[] = { 0 };
-        vkCmdBindVertexBuffers(cmd, 0, 1, &m_assetDrawer.g_vertexBuffer.buffer, offsets);
-
-        VK_LABEL(cmd, "Apply Outline Pass");
-        vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, m_outlineHelper.layerOutlinePipeline.m_pipeline.pipeline);
-        std::array<VkDescriptorSet, 1> applyOutlineSets = { m_gBuffers[m_swImageIndex].m_compositeSet };
-        vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, m_outlineHelper.layerOutlinePipeline.m_pipeline.layout, 0, static_cast<uint32_t>(applyOutlineSets.size()), applyOutlineSets.data(), 0, nullptr);
-        VkRenderingAttachmentInfo layerAttachmentInfo = vkimageutils::createColorAttachmentInfo(m_swapChainImages[m_swImageIndex].imageView, clearColor, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, false);
-        VkRenderingAttachmentInfo stencilAttachmentInfo = vkimageutils::createStencilAttachmentInfo(m_gBuffers[m_swImageIndex].depth.stencilImageView, false);
-        VkRenderingInfo layerRenderingInfo = vkdeviceutils::createRenderingInfo(m_swImageFormat.extent, 1, &layerAttachmentInfo, nullptr);
-        layerRenderingInfo.pStencilAttachment = &stencilAttachmentInfo;
-        vkCmdBeginRendering(cmd, &layerRenderingInfo);
-        vkCmdSetViewport(cmd, 0, 1, &viewport);
-        vkCmdSetScissor(cmd, 0, 1, &scissor);
-        vkCmdDrawIndexed(cmd, QUAD_INDEX_COUNT, 1, 0, 0, 0);
-        vkCmdEndRendering(cmd);
-        VK_LABEL_END(cmd);
-    }
+    
+    // {
+    //     m_outlineHelper.drawEdges(cmd, m_swImageIndex, m_frameData[m_frameIndex].uniformDescriptorSet, m_gBuffers[m_swImageIndex].m_compositeSet, m_gBuffers[m_swImageIndex].depth, m_gBuffers[m_swImageIndex].AMR, m_swImageFormat.extent, m_frameData[m_frameIndex].m_renderListBuffer.gpuAddress, m_assetDrawer.materialInfoBuffer.gpuAddress, m_stencilDrawList, m_frameData[m_frameIndex].m_skinnedVertexBuffer);
+    //     // rebind default vertex buffer
+    //     VkDeviceSize offsets[] = { 0 };
+    //     vkCmdBindVertexBuffers(cmd, 0, 1, &m_assetDrawer.g_vertexBuffer.buffer, offsets);
+    // 
+    //     VK_LABEL(cmd, "Apply Outline Pass");
+    //     vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, m_outlineHelper.layerOutlinePipeline.m_pipeline.pipeline);
+    //     std::array<VkDescriptorSet, 1> applyOutlineSets = { m_gBuffers[m_swImageIndex].m_compositeSet };
+    //     vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, m_outlineHelper.layerOutlinePipeline.m_pipeline.layout, 0, static_cast<uint32_t>(applyOutlineSets.size()), applyOutlineSets.data(), 0, nullptr);
+    //     VkRenderingAttachmentInfo layerAttachmentInfo = vkimageutils::createColorAttachmentInfo(m_swapChainImages[m_swImageIndex].imageView, clearColor, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, false);
+    //     VkRenderingAttachmentInfo stencilAttachmentInfo = vkimageutils::createStencilAttachmentInfo(m_gBuffers[m_swImageIndex].depth.stencilImageView, false);
+    //     VkRenderingInfo layerRenderingInfo = vkdeviceutils::createRenderingInfo(m_swImageFormat.extent, 1, &layerAttachmentInfo, nullptr);
+    //     layerRenderingInfo.pStencilAttachment = &stencilAttachmentInfo;
+    //     vkCmdBeginRendering(cmd, &layerRenderingInfo);
+    //     vkCmdSetViewport(cmd, 0, 1, &viewport);
+    //     vkCmdSetScissor(cmd, 0, 1, &scissor);
+    //     vkCmdDrawIndexed(cmd, QUAD_INDEX_COUNT, 1, 0, 0, 0);
+    //     vkCmdEndRendering(cmd);
+    //     VK_LABEL_END(cmd);
+    // }
     
     {
         VK_LABEL(cmd, "UI Pass");
@@ -1646,11 +1651,9 @@ void HyacinthEngine::draw() {
     }
 #endif
 
-
-
     if (m_owDDGIHelper.showProbes || m_owDDGIHelper.showVolumes) {
-        vkimageutils::transitionImageGeneral(cmd, m_gBuffers[m_swImageIndex].depth, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT, VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT, VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT, VK_IMAGE_ASPECT_DEPTH_BIT);
-
+        vkimageutils::transitionImage(cmd, m_gBuffers[m_swImageIndex].depth, { VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT }, { VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT, VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT }, VK_IMAGE_ASPECT_DEPTH_BIT);
+    
         VkRenderingAttachmentInfo visInfo = vkimageutils::createColorAttachmentInfo(m_swapChainImages[m_swImageIndex].imageView, clearColor, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, false);
 	 	VkRenderingAttachmentInfo depthVisInfo = vkimageutils::createDepthAttachmentInfo(m_gBuffers[m_swImageIndex].depth.imageView, false);
         VkRenderingInfo visRenderingInfo = vkdeviceutils::createRenderingInfo(m_swImageFormat.extent, 1, &visInfo, &depthVisInfo);
@@ -1678,7 +1681,7 @@ void HyacinthEngine::draw() {
     VK_LABEL_END(cmd);
     vkCmdEndRendering(cmd);
 
-    vkimageutils::transitionImagePresent(cmd, m_swapChainImages[m_swImageIndex]);
+    vkimageutils::transitionImage(cmd, m_swapChainImages[m_swImageIndex], { VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT }, StateBin::present, VK_IMAGE_ASPECT_COLOR_BIT);
         
     endDraw();
 }
@@ -1696,8 +1699,8 @@ void HyacinthEngine::endDraw()
 
     VkSemaphoreSubmitInfo signalSemaSubmitInfo{};
     signalSemaSubmitInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
-    signalSemaSubmitInfo.semaphore = m_imageFinishedSemas[m_frameIndex];
-    signalSemaSubmitInfo.stageMask = VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT;
+    signalSemaSubmitInfo.semaphore = m_imageFinishedSemas[m_swImageIndex];
+    signalSemaSubmitInfo.stageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
 
     VkCommandBufferSubmitInfo cmdSubmitInfo{};
     cmdSubmitInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO;
@@ -1717,7 +1720,7 @@ void HyacinthEngine::endDraw()
     VkPresentInfoKHR presentInfo{};
     presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
     presentInfo.waitSemaphoreCount = 1;
-    presentInfo.pWaitSemaphores = &m_imageFinishedSemas[m_frameIndex];
+    presentInfo.pWaitSemaphores = &m_imageFinishedSemas[m_swImageIndex];
     presentInfo.swapchainCount = 1;
     presentInfo.pSwapchains = &m_swapChain;
     presentInfo.pImageIndices = &m_swImageIndex;

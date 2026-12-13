@@ -100,10 +100,10 @@ void SpecularTraceHelper::createSpecularTracePipeline(VkDescriptorSetLayout& gBu
 		s.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
 	}
 
-	stages[eRaygen] = vkpipelineutils::createShader("shaders/specularRgen.spv", VK_SHADER_STAGE_RAYGEN_BIT_KHR);
-	stages[eMiss] = vkpipelineutils::createShader("shaders/specularMiss.spv", VK_SHADER_STAGE_MISS_BIT_KHR);
-	stages[eBounceMiss] = vkpipelineutils::createShader("shaders/specularBounceMiss.spv", VK_SHADER_STAGE_MISS_BIT_KHR);
-	stages[eClosestHit] = vkpipelineutils::createShader("shaders/specularChit.spv", VK_SHADER_STAGE_CLOSEST_HIT_BIT_KHR);
+	stages[eRaygen] = vkpipelineutils::createShader(assetPath("shaders/specularRgen.spv"), VK_SHADER_STAGE_RAYGEN_BIT_KHR);
+	stages[eMiss] = vkpipelineutils::createShader(assetPath("shaders/specularMiss.spv"), VK_SHADER_STAGE_MISS_BIT_KHR);
+	stages[eBounceMiss] = vkpipelineutils::createShader(assetPath("shaders/specularBounceMiss.spv"), VK_SHADER_STAGE_MISS_BIT_KHR);
+	stages[eClosestHit] = vkpipelineutils::createShader(assetPath("shaders/specularChit.spv"), VK_SHADER_STAGE_CLOSEST_HIT_BIT_KHR);
 
 	VkRayTracingShaderGroupCreateInfoKHR group{ VK_STRUCTURE_TYPE_RAY_TRACING_SHADER_GROUP_CREATE_INFO_KHR };
 	group.anyHitShader = VK_SHADER_UNUSED_KHR;
@@ -212,7 +212,7 @@ void SpecularTraceHelper::traceScene(VkCommandBuffer& cmd, uint32_t swImageIndex
 	subResourceRange.baseArrayLayer = 0;
 	subResourceRange.layerCount = 1;
 
-	vkimageutils::transitionImageGeneral(cmd, specularImages[swImageIndex], VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL, VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT, 0, VK_PIPELINE_STAGE_2_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT,VK_IMAGE_ASPECT_COLOR_BIT);
+	vkimageutils::transitionImage(cmd, specularImages[swImageIndex], { VK_IMAGE_LAYOUT_UNDEFINED, VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT, VK_ACCESS_2_NONE }, { VK_IMAGE_LAYOUT_GENERAL, VK_PIPELINE_STAGE_2_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT }, VK_IMAGE_ASPECT_COLOR_BIT);
 	vkCmdClearColorImage(cmd, specularImages[swImageIndex].image, VK_IMAGE_LAYOUT_GENERAL, &specularClearVal.color, 1, &subResourceRange);
 	vkdeviceutils::generalPipelineBarrier(cmd, VK_PIPELINE_STAGE_2_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_2_RAY_TRACING_SHADER_BIT_KHR, VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT);
 
@@ -233,7 +233,7 @@ void SpecularTraceHelper::traceScene(VkCommandBuffer& cmd, uint32_t swImageIndex
 
 	// x should be num rays, y should be num probes per layer, z should be num probes vertically
 	rt::Trace(cmd, &raygenRegion, &missRegion, &hitRegion, &callableRegion, swapChainExtent.width, swapChainExtent.height, 1);
-	vkimageutils::transitionImageGeneral(cmd, specularImages[swImageIndex], VK_IMAGE_LAYOUT_GENERAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_RAY_TRACING_SHADER_BIT_KHR, VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT, VK_IMAGE_ASPECT_COLOR_BIT);
+	vkimageutils::transitionImage(cmd, specularImages[swImageIndex], { VK_IMAGE_LAYOUT_GENERAL, VK_PIPELINE_STAGE_2_RAY_TRACING_SHADER_BIT_KHR, VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT }, { VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT }, VK_IMAGE_ASPECT_COLOR_BIT);
 }
 
 void SpecularTraceHelper::shutdown() {

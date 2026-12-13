@@ -1,5 +1,16 @@
 #include "vkimageutils.h"
 
+void VulkanImage::resetState() {
+	state.access = VK_ACCESS_2_NONE;
+	state.layout = VK_IMAGE_LAYOUT_UNDEFINED;
+	state.stage = VK_PIPELINE_STAGE_2_NONE;
+}
+
+void VulkanImage::transitionImage(VkCommandBuffer& cmd, const ImageState& dstState, VkImageAspectFlags aspect) {
+	vkimageutils::transitionImage(cmd, *this, state, dstState, aspect);
+	state = dstState;
+}
+
 namespace vkimageutils {
 	float maxAnisotropy = 1.0f;
 	VkFormatFeatureFlags linear;
@@ -116,187 +127,35 @@ namespace vkimageutils {
 		return newImage;
 	}
 
-	void vkimageutils::transitionImageColorAttachment(VkCommandBuffer& cmd, VulkanImage& image, VkImageLayout dstLayout, VkImageAspectFlags aspectMask, bool swapchainImage) {
-		auto imageBarrier = VkImageMemoryBarrier2{ .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2 };
-		imageBarrier.pNext = nullptr;
-		imageBarrier.srcStageMask = VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT;
-		imageBarrier.srcAccessMask = VK_ACCESS_2_NONE;
-		imageBarrier.dstStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
-		imageBarrier.dstAccessMask = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
-		imageBarrier.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-		imageBarrier.newLayout = dstLayout;
-		imageBarrier.image = image.image;
-		imageBarrier.subresourceRange = {
-			.aspectMask = aspectMask,
-			.baseMipLevel = 0,
-			.levelCount = 1,
-			.baseArrayLayer = 0,
-			.layerCount = 1
-		};
+	void vkimageutils::transitionImage(VkCommandBuffer& cmd, VulkanImage& image, ImageState from, ImageState to, VkImageAspectFlags aspect) {
+		VkImageMemoryBarrier2 barrier { .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2 };
+		barrier.pNext = nullptr;
 
-		if (swapchainImage) {
-			imageBarrier.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-		}
+		barrier.srcStageMask = from.stage;
+		barrier.srcAccessMask = from.access;
+		barrier.dstStageMask = to.stage;
+		barrier.dstAccessMask = to.access;
 
-		if ((dstLayout == VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL) || (dstLayout == VK_IMAGE_LAYOUT_STENCIL_ATTACHMENT_OPTIMAL)) {
-			imageBarrier.dstStageMask = VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT;
-			imageBarrier.dstAccessMask = VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
-		}
-
-		auto dependecyInfo = VkDependencyInfo{
-			.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
-			.imageMemoryBarrierCount = 1,
-			.pImageMemoryBarriers = &imageBarrier
-		};
-
-		vkCmdPipelineBarrier2(cmd, &dependecyInfo);
-	}
-
-	void vkimageutils::transitionImageDepthRead(VkCommandBuffer& cmd, VulkanImage& image) {
-		auto imageBarrier = VkImageMemoryBarrier2{ .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2 };
-		imageBarrier.pNext = nullptr;
-		imageBarrier.srcStageMask = VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT;
-		imageBarrier.srcAccessMask = VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
-		imageBarrier.dstStageMask = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT;
-		imageBarrier.dstAccessMask = VK_ACCESS_2_SHADER_READ_BIT;
-		imageBarrier.oldLayout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
-		imageBarrier.newLayout = VK_IMAGE_LAYOUT_DEPTH_READ_ONLY_OPTIMAL;
-		imageBarrier.image = image.image;
-		imageBarrier.subresourceRange = {
-			.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT,
-			.baseMipLevel = 0,
-			.levelCount = 1,
-			.baseArrayLayer = 0,
-			.layerCount = 1
-		};
-
-		auto dependecyInfo = VkDependencyInfo{
-			.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
-			.imageMemoryBarrierCount = 1,
-			.pImageMemoryBarriers = &imageBarrier
-		};
-
-		vkCmdPipelineBarrier2(cmd, &dependecyInfo);
-	}
-
-	void vkimageutils::transitionImageShaderRead(VkCommandBuffer& cmd, VulkanImage& image, VkImageAspectFlags aspectMask) {
-		auto imageBarrier = VkImageMemoryBarrier2{ .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2 };
-		imageBarrier.pNext = nullptr;
-		imageBarrier.srcStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
-		imageBarrier.srcAccessMask = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
-		imageBarrier.dstStageMask = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT;
-		imageBarrier.dstAccessMask = VK_ACCESS_2_SHADER_READ_BIT;
-		imageBarrier.oldLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-		imageBarrier.newLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-		imageBarrier.image = image.image;
-		imageBarrier.subresourceRange = {
-			.aspectMask = aspectMask,
-			.baseMipLevel = 0,
-			.levelCount = 1,
-			.baseArrayLayer = 0,
-			.layerCount = 1
-		};
-
-		if (aspectMask == VK_IMAGE_ASPECT_DEPTH_BIT) {
-			imageBarrier.oldLayout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
-			imageBarrier.srcStageMask = VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT;
-			imageBarrier.srcAccessMask = VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
-		}
-
-		auto dependecyInfo = VkDependencyInfo{
-			.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
-			.imageMemoryBarrierCount = 1,
-			.pImageMemoryBarriers = &imageBarrier
-		};
-
-		vkCmdPipelineBarrier2(cmd, &dependecyInfo);
-	}
-
-	void vkimageutils::transitionImagePresent(VkCommandBuffer& cmd, VulkanImage& image) {
-		auto imageBarrier = VkImageMemoryBarrier2{ .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2 };
-		imageBarrier.pNext = nullptr;
-		imageBarrier.srcStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
-		imageBarrier.srcAccessMask = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
-		imageBarrier.dstStageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
-		imageBarrier.dstAccessMask = VK_ACCESS_2_NONE;
-		imageBarrier.oldLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-		imageBarrier.newLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
-		imageBarrier.image = image.image;
-		imageBarrier.subresourceRange = {
-			.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-			.baseMipLevel = 0,
-			.levelCount = 1,
-			.baseArrayLayer = 0,
-			.layerCount = 1
-		};
-
-		auto dependecyInfo = VkDependencyInfo{
-			.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
-			.imageMemoryBarrierCount = 1,
-			.pImageMemoryBarriers = &imageBarrier
-		};
-
-		vkCmdPipelineBarrier2(cmd, &dependecyInfo);
-	}
-
-	void vkimageutils::transitionDepthBackToWrite(VkCommandBuffer& cmd, VulkanImage& image) {
-		auto imageBarrier = VkImageMemoryBarrier2{ .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2 };
-		imageBarrier.pNext = nullptr;
-		imageBarrier.srcStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
-		imageBarrier.srcAccessMask = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
-		imageBarrier.dstStageMask = VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT;
-		imageBarrier.dstAccessMask = VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT;
-		imageBarrier.oldLayout = VK_IMAGE_LAYOUT_DEPTH_READ_ONLY_OPTIMAL;
-		imageBarrier.newLayout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
-		imageBarrier.image = image.image;
-		imageBarrier.subresourceRange = {
-			.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT,
-			.baseMipLevel = 0,
-			.levelCount = 1,
-			.baseArrayLayer = 0,
-			.layerCount = 1
-		};
-
-		auto dependecyInfo = VkDependencyInfo{
-			.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
-			.imageMemoryBarrierCount = 1,
-			.pImageMemoryBarriers = &imageBarrier
-		};
-
-		vkCmdPipelineBarrier2(cmd, &dependecyInfo);
-	}
-
-	void vkimageutils::transitionImageGeneral(VkCommandBuffer& cmd, VulkanImage& image, VkImageLayout currentLayout, VkImageLayout newLayout, VkPipelineStageFlags2 srcStage, VkAccessFlags2 srcAccess, VkPipelineStageFlags2 dstStage, VkAccessFlags2 dstAccess, VkImageAspectFlags aspectMask)
-	{
-		VkImageMemoryBarrier2 imageBarrier{ .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2 };
-		imageBarrier.pNext = nullptr;
-
-		imageBarrier.srcStageMask = srcStage;
-		imageBarrier.srcAccessMask = srcAccess;
-		imageBarrier.dstStageMask = dstStage;
-		imageBarrier.dstAccessMask = dstAccess;
-
-		imageBarrier.oldLayout = currentLayout;
-		imageBarrier.newLayout = newLayout;
+		barrier.oldLayout = from.layout;
+		barrier.newLayout = to.layout;
 
 		VkImageSubresourceRange subImage{};
-		subImage.aspectMask = aspectMask;
+		subImage.aspectMask = aspect;
 		subImage.baseMipLevel = 0;
 		subImage.levelCount = VK_REMAINING_MIP_LEVELS;
 		subImage.baseArrayLayer = 0;
 		subImage.layerCount = VK_REMAINING_ARRAY_LAYERS;
-		imageBarrier.subresourceRange = subImage;
-		imageBarrier.image = image.image;
+		barrier.subresourceRange = subImage;
+		barrier.image = image.image;
 
 		VkDependencyInfo depInfo{};
 		depInfo.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
 		depInfo.pNext = nullptr;
 
 		depInfo.imageMemoryBarrierCount = 1;
-		depInfo.pImageMemoryBarriers = &imageBarrier;
+		depInfo.pImageMemoryBarriers = &barrier;
 
 		vkCmdPipelineBarrier2(cmd, &depInfo);
-		image.layout = newLayout;
 	}
 
 	void vkimageutils::transitionTexImage(VkCommandBuffer& cmd, VulkanImage& image, VkImageLayout currentLayout, VkImageLayout newLayout, VkImageAspectFlags aspectMask)
@@ -329,8 +188,6 @@ namespace vkimageutils {
 		depInfo.pImageMemoryBarriers = &imageBarrier;
 
 		vkCmdPipelineBarrier2(cmd, &depInfo);
-
-		image.layout = newLayout;
 	}
 
 	VulkanImage createTextureImage(void* data, VkExtent3D size, VkFormat format, VkImageUsageFlags usage, bool mipped) {

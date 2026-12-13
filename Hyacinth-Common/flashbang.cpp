@@ -2,7 +2,7 @@
 #include "flashbang.h"
 
 // *********************** CONTROLLER *********************** //
-FlashAnimController::FlashAnimController(LightMesh* meshRef) {
+FlashAnimController::FlashAnimController(ll::LightMesh* meshRef) {
 	baseNode = meshRef->getNodeByName("base");
 }
 
@@ -12,6 +12,6 @@ void HFlashBang::updateAnimation(float deltaTime, bool updateMatrices) {
 	HAnimatedGameObject::updateAnimation(deltaTime, updateMatrices);
 }
 
-HFlashBang::HFlashBang(LightMesh* meshIn) : HAnimatedGameObject(meshIn) {
+HFlashBang::HFlashBang(ll::LightMesh* meshIn) : HAnimatedGameObject(meshIn) {
 	controller = FlashAnimController(meshIn);
 }

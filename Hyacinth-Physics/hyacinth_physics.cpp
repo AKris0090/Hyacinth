@@ -4,10 +4,10 @@
 
 #define PVD_HOST "127.0.0.1"
 
-#pragma comment(lib, "PhysX_64.lib")
-#pragma comment(lib, "PhysXFoundation_64.lib")
-#pragma comment(lib, "PhysXCooking_64.lib")
-#pragma comment(lib, "PhysXCommon_64.lib")
+#pragma comment(lib, "PhysX_static_64.lib")
+#pragma comment(lib, "PhysXFoundation_static_64.lib")
+#pragma comment(lib, "PhysXCooking_static_64.lib")
+#pragma comment(lib, "PhysXCommon_static_64.lib")
 #pragma comment(lib, "PhysXExtensions_static_64.lib")
 #pragma comment(lib, "PhysXPvdSDK_static_64.lib") 
 #pragma comment(lib, "PhysXCharacterKinematic_static_64.lib")
@@ -99,7 +99,7 @@ physx::PxTransform matToPxTransform(const glm::mat4& m)
 	return physx::PxTransform(pxPos, pxQuat);
 }
 
-void PhysicsManager::addRagdoll(uint32_t id, LightMesh* meshRef) {
+void PhysicsManager::addRagdoll(uint32_t id, ll::LightMesh* meshRef) {
 	// add all major joints
 	std::vector<std::string> jointNames = {
 		"spine.006",
@@ -122,7 +122,7 @@ void PhysicsManager::addRagdoll(uint32_t id, LightMesh* meshRef) {
 		RagdollJoint joint;
 
 		// get joint
-		LightNode* n = meshRef->getNodeByName(jN);
+		ll::LightNode* n = meshRef->getNodeByName(jN);
 		joint.nodeIndex = n->nodeIndex;
 
 		physx::PxShape* sphereShape = pPhysics->createShape(jointGeom, *pFrictionMaterial);
@@ -138,7 +138,7 @@ void PhysicsManager::addRagdoll(uint32_t id, LightMesh* meshRef) {
 	ragdolls[id] = rag;
 }
 
-void PhysicsManager::addCharacterController(uint32_t cId, LightMesh* meshRef) {
+void PhysicsManager::addCharacterController(uint32_t cId, ll::LightMesh* meshRef) {
 	if (auto search = clientControllers.find(cId); search != clientControllers.end()) {
 		std::cout << "[PHYSICS] That client already has a character controller?" << std::endl;
 	}
@@ -167,7 +167,7 @@ void PhysicsManager::addDynamicNetworkSphere(uint32_t id, glm::vec3 spawnPos, gl
 	worldObjects[id] = dyn;
 }
 
-void PhysicsManager::loadShape(std::vector<physx::PxShape*>& shapes, LightMesh* mesh, LightNode* node) {
+void PhysicsManager::loadShape(std::vector<physx::PxShape*>& shapes, ll::LightMesh* mesh, ll::LightNode* node) {
 	glm::mat4 trueModel = node->getMatrix();
 	for (auto& prim : node->primitives) {
 		std::vector<physx::PxVec3> pxVertices;
@@ -226,7 +226,7 @@ void PhysicsManager::loadShape(std::vector<physx::PxShape*>& shapes, LightMesh* 
 	}
 }
 
-std::vector<physx::PxShape*> PhysicsManager::createPhysicsFromMesh(LightMesh* object) {
+std::vector<physx::PxShape*> PhysicsManager::createPhysicsFromMesh(ll::LightMesh* object) {
 	std::vector<physx::PxShape*> shapes;
 
 	for (auto& node : object->parentNodes) {
@@ -236,7 +236,7 @@ std::vector<physx::PxShape*> PhysicsManager::createPhysicsFromMesh(LightMesh* ob
 	return shapes;
 }
 
-void PhysicsManager::addStaticPhysicsObject(LightMesh* object) {
+void PhysicsManager::addStaticPhysicsObject(ll::LightMesh* object) {
 	std::vector<physx::PxShape*> shapes = createPhysicsFromMesh(object);
 
 	physx::PxRigidStatic* body = pPhysics->createRigidStatic(physx::PxTransform(physx::PxVec3(0, 0, 0)));

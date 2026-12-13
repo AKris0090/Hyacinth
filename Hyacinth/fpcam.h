@@ -2,9 +2,9 @@
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-#include "transform.h"
+#include "ecs/transform.h"
 #include "vkdeviceutils.h"
-#include "hyacinth_network.h"
+#include "network/hyacinth_network.h"
 #include "input.h"
 
 constexpr float PI = 3.14159265359f;

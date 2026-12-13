@@ -62,7 +62,7 @@ void HyacinthNetworkClient::listenForServer(SOCKET twoWayUDPSocket) {
     closesocket(twoWayUDPSocket);
 }
 
-int HyacinthNetworkClient::setup(std::string serveraddr, SWChainImageFormat swImageFormat, VkDescriptorSetLayout& uniformLayout, LightMesh* characterMeshRef, LightMesh* flashMeshRef) {
+int HyacinthNetworkClient::setup(std::string serveraddr, SWChainImageFormat swImageFormat, VkDescriptorSetLayout& uniformLayout, ll::LightMesh* characterMeshRef, ll::LightMesh* flashMeshRef) {
     netEntManager.self = new Entity();
 
     WSADATA wsaData;

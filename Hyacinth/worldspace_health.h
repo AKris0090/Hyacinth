@@ -1,7 +1,7 @@
 #pragma once
 
 #include "vkpipelineutils.h"
-#include "entity.h"
+#include "ecs/entity.h"
 #include <array>
 
 const std::array<std::string, 1> WORLD_UI_TEXTURE_NAMES = {

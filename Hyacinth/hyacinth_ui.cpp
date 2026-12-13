@@ -88,8 +88,8 @@ void HyacinthUIManager::setup(VkDescriptorSetLayout& uiTextureSetLayout, uint32_
 	ss = screenSize;
 
 	// setup UI pipeline
-	uiPipelineUtil.addShader("shaders/uiQuadVert.spv", VK_SHADER_STAGE_VERTEX_BIT);
-	uiPipelineUtil.addShader("shaders/uiQuadFrag.spv", VK_SHADER_STAGE_FRAGMENT_BIT);
+	uiPipelineUtil.addShader(assetPath("shaders/uiQuadVert.spv"), VK_SHADER_STAGE_VERTEX_BIT);
+	uiPipelineUtil.addShader(assetPath("shaders/uiQuadFrag.spv"), VK_SHADER_STAGE_FRAGMENT_BIT);
 
 	uiPipelineUtil.setInputTopology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
 	uiPipelineUtil.setDefaultAttributes();

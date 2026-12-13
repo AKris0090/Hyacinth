@@ -43,8 +43,8 @@ void SkyboxHelper::setup(SWChainImageFormat swapchainImageFormat, VkDescriptorSe
     vkdescriptorutils::flushDescriptorWrites();
 
 	// create skybox pipeline
-    m_skyboxPipelineUtil.addShader("shaders/skyVert.spv", VK_SHADER_STAGE_VERTEX_BIT);
-    m_skyboxPipelineUtil.addShader("shaders/skyFrag.spv", VK_SHADER_STAGE_FRAGMENT_BIT);
+    m_skyboxPipelineUtil.addShader(assetPath("shaders/skyVert.spv"), VK_SHADER_STAGE_VERTEX_BIT);
+    m_skyboxPipelineUtil.addShader(assetPath("shaders/skyFrag.spv"), VK_SHADER_STAGE_FRAGMENT_BIT);
 
     m_skyboxPipelineUtil.setInputTopology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
     m_skyboxPipelineUtil.setPositionAttribute();

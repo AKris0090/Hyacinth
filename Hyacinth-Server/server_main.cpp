@@ -19,13 +19,11 @@
 #include <filesystem>
 #include "glm/glm.hpp"
 
-#include "hyacinth_network.h"
+#include "assets_helper.h"
+#include "network/hyacinth_network.h"
 #include "hyacinth_physics.h"
-#include "light_loader.h"
 
 #pragma comment(lib, "Ws2_32.lib")
-#pragma comment(lib, "Hyacinth-Common.lib")
-#pragma comment(lib, "Hyacinth-Physics.lib")
 
 // #define LAG_SIMULATION
 
@@ -43,20 +41,13 @@ std::atomic<uint32_t> currentWorldID{ 1000 };
 std::atomic<uint32_t> currentTick{ 0 };
 std::atomic<std::shared_ptr<ServerSnapshot>> currentSnapshot;
 
-LightMesh* characterMesh;
+ll::LightMesh* characterMesh;
 
 using namespace std::chrono;
 
 bool isSameAddress(const sockaddr_in& a, const sockaddr_in& b) {
     return a.sin_addr.s_addr == b.sin_addr.s_addr &&
         a.sin_port == b.sin_port;
-}
-
-std::filesystem::path getExeDir()
-{
-    wchar_t buffer[MAX_PATH];
-    GetModuleFileNameW(nullptr, buffer, MAX_PATH);
-    return std::filesystem::path(buffer).parent_path();
 }
 
 void timeoutWatchdog() {
@@ -387,17 +378,17 @@ int main()
 
     // setup physics with base scene as a static mesh
     {
-        // auto path = getExeDir() / "objects" / "sponza" / "sponza_physics.glb";
-        auto path = getExeDir() / "objects" / "test_scene.glb";
-        auto thirdPersonCharacterPath = getExeDir() / "objects" / "char_skinned2.glb";
+        // auto path = assetPath("objects/sponza/sponza_physics.glb);
+        auto path = assetPath("objects/test_scene.glb");
+        auto thirdPersonCharacterPath = assetPath("objects/char_skinned2.glb");
 
         physicsManager.initPhysics(true);
-        LightLoaderOptions op{};
-        physicsManager.addStaticPhysicsObject(LightLoader::loadFromFile(path.string(), op));
+        ll::LightLoaderOptions op{};
+        physicsManager.addStaticPhysicsObject(ll::loadFromFile(path, op));
 
         // load character mesh and maintain animation bones for hitboxes
         op.loadAnimations = true;
-        characterMesh = LightLoader::loadFromFile(thirdPersonCharacterPath.string(), op);
+        characterMesh = ll::loadFromFile(thirdPersonCharacterPath, op);
     }
 
     WSADATA wsaData;

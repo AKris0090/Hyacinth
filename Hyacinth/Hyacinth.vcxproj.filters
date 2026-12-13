@@ -13,9 +13,6 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
-    <Filter Include="Resource Files\imgui">
-      <UniqueIdentifier>{0d2186a3-7ea5-4fd3-9983-e6f6c7a6cce1}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source Files\shaders">
       <UniqueIdentifier>{1985ba56-382c-44ca-b675-3e60bbaa9c85}</UniqueIdentifier>
     </Filter>
@@ -160,6 +157,9 @@
     <Filter Include="Source Files\shaders\outline">
       <UniqueIdentifier>{4b61b60b-ecd8-4b4d-a7ac-884c54118eb5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Resource Files\imgui">
+      <UniqueIdentifier>{fa7a7867-89a1-4248-9789-70b16fb17d53}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -191,27 +191,6 @@
     </ClCompile>
     <ClCompile Include="csm.cpp">
       <Filter>Source Files\renderer\core\shadow</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\imgui.cpp">
-      <Filter>Resource Files\imgui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\imgui_demo.cpp">
-      <Filter>Resource Files\imgui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\imgui_draw.cpp">
-      <Filter>Resource Files\imgui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\imgui_tables.cpp">
-      <Filter>Resource Files\imgui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\imgui_widgets.cpp">
-      <Filter>Resource Files\imgui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\backends\imgui_impl_sdl3.cpp">
-      <Filter>Resource Files\imgui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\backends\imgui_impl_vulkan.cpp">
-      <Filter>Resource Files\imgui</Filter>
     </ClCompile>
     <ClCompile Include="raytracing.cpp">
       <Filter>Source Files\renderer\core\raytracing</Filter>
@@ -279,6 +258,27 @@
     <ClCompile Include="outline.cpp">
       <Filter>Source Files\renderer\core\outline</Filter>
     </ClCompile>
+    <ClCompile Include="..\third_party\imgui\imgui.cpp">
+      <Filter>Resource Files\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\third_party\imgui\imgui_demo.cpp">
+      <Filter>Resource Files\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\third_party\imgui\imgui_draw.cpp">
+      <Filter>Resource Files\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\third_party\imgui\imgui_tables.cpp">
+      <Filter>Resource Files\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\third_party\imgui\imgui_widgets.cpp">
+      <Filter>Resource Files\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\third_party\imgui\backends\imgui_impl_sdl3.cpp">
+      <Filter>Resource Files\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\third_party\imgui\backends\imgui_impl_vulkan.cpp">
+      <Filter>Resource Files\imgui</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="sdlwindow.h">
@@ -316,30 +316,6 @@
     </ClInclude>
     <ClInclude Include="resource.h">
       <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\imconfig.h">
-      <Filter>Resource Files\imgui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\imgui.h">
-      <Filter>Resource Files\imgui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\imgui_internal.h">
-      <Filter>Resource Files\imgui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\imstb_rectpack.h">
-      <Filter>Resource Files\imgui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\imstb_textedit.h">
-      <Filter>Resource Files\imgui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\imstb_truetype.h">
-      <Filter>Resource Files\imgui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\backends\imgui_impl_sdl3.h">
-      <Filter>Resource Files\imgui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\backends\imgui_impl_vulkan.h">
-      <Filter>Resource Files\imgui</Filter>
     </ClInclude>
     <ClInclude Include="raytracing.h">
       <Filter>Source Files\renderer\core\raytracing</Filter>

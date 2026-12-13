@@ -24,6 +24,8 @@ PhysicsManager physicsManager;
 HyacinthNetworkClient netClient;
 
 void simulationTick() {
+	SetThreadDescription(GetCurrentThread(), L"HCSimTick");
+
 	auto epoch = std::chrono::steady_clock::now();
 	while (dontEnd) {
 		auto nextTick = epoch + (tickNum + 1) * SERVER_TIMESTEP_MS;
@@ -141,7 +143,7 @@ void addGameObjects(HyacinthEngine& engine, HyacinthNetworkClient& netClient) {
 	pistolObject->transform.parent = &engine.m_camera.m_transform;
 	pistolObject->transform.rotation = glm::quat(glm::radians(glm::vec3(0.f, 90.f, 0.f)));;
 
-	LightNode* camNode = hyacinthEngine.m_assetDrawer.getAnimatedMeshRef("fp_arms")->getNodeByName("cameraref");
+	ll::LightNode* camNode = hyacinthEngine.m_assetDrawer.getAnimatedMeshRef("fp_arms")->getNodeByName("cameraref");
 	hyacinthEngine.m_camera.camAnimationNodeTransform = &armsObject->nodeTransforms[camNode->nodeIndex];
 
 	// flashObject = new HFlashBang(engine.m_assetDrawer.getAnimatedMeshRef("flashbang"));
@@ -188,11 +190,11 @@ int main() {
 	hyacinthEngine.m_window = sdlwindow.m_window;
 	hyacinthEngine.init();
 
-	physicsManager.initPhysics(false); // initialize PVD?
+	physicsManager.initPhysics(false); // initialize PVD?s
 	// auto path = vkdebugutils::getExeDir() / "objects" / "sponza" / "sponza_physics.glb";
-	auto path = vkdebugutils::getExeDir() / "objects" / "test_scene.glb";
-	LightLoaderOptions op{};
-	physicsManager.addStaticPhysicsObject(LightLoader::loadFromFile(path.string(), op));
+	auto path = assetPath("objects/test_scene.glb");
+	ll::LightLoaderOptions op{};
+	physicsManager.addStaticPhysicsObject(ll::loadFromFile(path, op));
 	physicsManager.addCharacterController(0, hyacinthEngine.m_assetDrawer.getAnimatedMeshRef("tp_character"));
 
 	hyacinthEngine.p_netEntManager = &netClient.netEntManager;

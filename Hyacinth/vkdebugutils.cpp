@@ -82,11 +82,4 @@ namespace vkdebugutils {
             throw std::runtime_error("failed to get vkDestroyDebugUtilsMessengerEXT function address!");
         }
     }
-
-    std::filesystem::path getExeDir()
-    {
-        wchar_t buffer[MAX_PATH];
-        GetModuleFileNameW(nullptr, buffer, MAX_PATH);
-        return std::filesystem::path(buffer).parent_path();
-    }
 }

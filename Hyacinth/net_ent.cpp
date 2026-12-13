@@ -61,13 +61,13 @@ void NetworkEntityManager::updateEntitiesFromPacket(ServerSnapshot& p, uint32_t 
 	}
 }
 
-void NetworkEntityManager::setupFromServerPacket(ServerSnapshot& p, LightMesh* characterMesh, LightMesh* flashMesh, uint32_t currentClientID, bool createEntities) {
+void NetworkEntityManager::setupFromServerPacket(ServerSnapshot& p, ll::LightMesh* characterMesh, ll::LightMesh* flashMesh, uint32_t currentClientID, bool createEntities) {
 	characterMeshRef = characterMesh;
 	flashMeshRef = flashMesh;
 	if (createEntities) updateEntitiesFromPacket(p, currentClientID, 0);
 }
 
-void NetworkEntityManager::clearPendingPackets(Entity* self, LightMesh* meshRef) {
+void NetworkEntityManager::clearPendingPackets(Entity* self, ll::LightMesh* meshRef) {
 	while (!rB.pendingPackets.empty()) {
 		uint32_t checkTick = rB.ringBuffer.front().tickNum;
 

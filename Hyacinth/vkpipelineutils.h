@@ -2,6 +2,7 @@
 
 #include <vulkan/vulkan.h>
 #include "vkdeviceutils.h"
+#include "assets_helper.h"
 #include <vector>
 #include <string>
 #include <fstream>

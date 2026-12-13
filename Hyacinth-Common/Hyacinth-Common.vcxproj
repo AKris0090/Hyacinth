@@ -70,12 +70,8 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <OutDir>$(ProjectDir)Build\Lib\</OutDir>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <OutDir>$(ProjectDir)Build\Lib\</OutDir>
-  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" />
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
@@ -116,8 +112,7 @@
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>C:\Users\ajnkr\Documents\DEV\tinygltf-2.9.7;C:\VulkanSDK\1.4.341.0\Include;C:\Users\ajnkr\Documents\Hyacinth\Hyacinth-Common\Build\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <AdditionalIncludeDirectories>$(SolutionDir)third_party;$(ProjectDir);$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
@@ -140,7 +135,7 @@
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>C:\Users\ajnkr\Documents\DEV\tinygltf-2.9.7;C:\VulkanSDK\1.4.341.0\Include;C:\Users\ajnkr\Documents\Hyacinth\Hyacinth-Common\Build\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)third_party;$(ProjectDir);$(VULKAN_SDK)\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
@@ -154,39 +149,34 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="Build\Include\animatedgameobject.h" />
-    <ClInclude Include="Build\Include\bulletejector.h" />
-    <ClInclude Include="Build\Include\entity.h" />
-    <ClInclude Include="Build\Include\flashbang.h" />
-    <ClInclude Include="Build\Include\fp_arms.h" />
-    <ClInclude Include="Build\Include\hyacinth_network.h" />
-    <ClInclude Include="Build\Include\light_common.h" />
-    <ClInclude Include="Build\Include\light_loader.h" />
-    <ClInclude Include="Build\Include\mikktspace.h" />
-    <ClInclude Include="Build\Include\pistol.h" />
-    <ClInclude Include="Build\Include\staticgameobject.h" />
-    <ClInclude Include="Build\Include\tangentHelper.h" />
-    <ClInclude Include="Build\Include\tp_character.h" />
-    <ClInclude Include="Build\Include\transform.h">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-      </ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-      </ExcludedFromBuild>
-    </ClInclude>
+    <ClInclude Include="animatedgameobject.h" />
+    <ClInclude Include="assets_helper.h" />
+    <ClInclude Include="bulletejector.h" />
+    <ClInclude Include="ecs\entity.h" />
+    <ClInclude Include="ecs\transform.h" />
+    <ClInclude Include="flashbang.h" />
+    <ClInclude Include="fp_arms.h" />
     <ClInclude Include="framework.h" />
+    <ClInclude Include="light_loader\light_common.h" />
+    <ClInclude Include="light_loader\light_loader.h" />
+    <ClInclude Include="light_loader\tangentHelper.h" />
+    <ClInclude Include="network\hyacinth_network.h" />
     <ClInclude Include="pch.h" />
+    <ClInclude Include="pistol.h" />
+    <ClInclude Include="staticgameobject.h" />
+    <ClInclude Include="tp_character.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\third_party\mikktspace\mikktspace.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="animatedgameobject.cpp" />
     <ClCompile Include="bulletejector.cpp" />
     <ClCompile Include="flashbang.cpp" />
     <ClCompile Include="fp_arms.cpp" />
-    <ClCompile Include="hyacinth_network.cpp" />
-    <ClCompile Include="light_loader.cpp" />
-    <ClCompile Include="mikktspace\mikktspace.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
-    </ClCompile>
+    <ClCompile Include="light_loader\light_loader.cpp" />
+    <ClCompile Include="network\hyacinth_network.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>

@@ -1,8 +1,8 @@
 #include "pch.h"
 #include "animatedgameobject.h"
 
-void AnimControllerBase::updateSamplers(LightAnimation* animation, LightAnimChannel* channel, Transform* t, float currentTime) {
-	LightAnimSampler& sampler = animation->samplers[channel->samplerIndex];
+void AnimControllerBase::updateSamplers(ll::LightAnimation* animation, ll::LightAnimChannel* channel, Transform* t, float currentTime) {
+	ll::LightAnimSampler& sampler = animation->samplers[channel->samplerIndex];
 	for (size_t i = 0; i < sampler.inputs.size() - 1; i++)
 	{
 		if ((currentTime >= sampler.inputs[i]) && (currentTime <= sampler.inputs[i + 1]))
@@ -36,7 +36,7 @@ void AnimControllerBase::updateSamplers(LightAnimation* animation, LightAnimChan
 	}
 }
 
-glm::mat4 HAnimatedGameObject::getStackedNodeMatrix(LightNode* node) {
+glm::mat4 HAnimatedGameObject::getStackedNodeMatrix(ll::LightNode* node) {
 	glm::mat4 nodeMatrix = nodeTransforms[node->nodeIndex].getMatrix();
 
 	if (parentObject && parentMeshNode) {
@@ -62,7 +62,7 @@ void HAnimatedGameObject::updateAnimation(float deltaTime, bool updateMatrices) 
 	if (updateMatrices) updateJoints();
 }
 
-void HAnimatedGameObject::hookUpTransformParents(LightNode* n, std::unordered_map<uint32_t, Transform>& nodeTransforms) {
+void HAnimatedGameObject::hookUpTransformParents(ll::LightNode* n, std::unordered_map<uint32_t, Transform>& nodeTransforms) {
 	if (n->parent) {
 		Transform* parentTransform = &nodeTransforms[n->parent->nodeIndex];
 		nodeTransforms[n->nodeIndex].parent = parentTransform;
@@ -73,7 +73,7 @@ void HAnimatedGameObject::hookUpTransformParents(LightNode* n, std::unordered_ma
 	}
 }
 
-void HAnimatedGameObject::addNodeTransform(LightNode* n, std::unordered_map<uint32_t, Transform>& nodeTransforms) {
+void HAnimatedGameObject::addNodeTransform(ll::LightNode* n, std::unordered_map<uint32_t, Transform>& nodeTransforms) {
 	nodeTransforms[n->nodeIndex] = n->transform; // need base pose
 
 	for (const auto& nc : n->children) {
@@ -81,7 +81,7 @@ void HAnimatedGameObject::addNodeTransform(LightNode* n, std::unordered_map<uint
 	}
 }
 
-HAnimatedGameObject::HAnimatedGameObject(LightMesh* meshRef) {
+HAnimatedGameObject::HAnimatedGameObject(ll::LightMesh* meshRef) {
 	mesh = meshRef;
 
 	for (const auto& n : mesh->parentNodes) {
@@ -101,7 +101,7 @@ void HAnimatedGameObject::destroy() {
 	delete jointMatrixData;
 }
 
-void HAnimatedGameObject::setParentObject(HAnimatedGameObject* aobject, LightNode* childNode, LightNode* parentNode) {
+void HAnimatedGameObject::setParentObject(HAnimatedGameObject* aobject, ll::LightNode* childNode, ll::LightNode* parentNode) {
 	parentObject = aobject;
 	parentMeshNode = parentNode;
 }

@@ -2,6 +2,6 @@
 
 #include "staticgameobject.h"
 
-HStaticGameObject::HStaticGameObject(LightMesh* meshRef) {
+HStaticGameObject::HStaticGameObject(ll::LightMesh* meshRef) {
 	mesh = meshRef;
 }

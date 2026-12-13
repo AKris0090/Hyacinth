@@ -100,17 +100,16 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;_CONSOLE;GLM_ENABLE_EXPERIMENTAL;%(PreprocessorDefinitions);WIN32_LEAN_AND_MEAN</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;GLM_ENABLE_EXPERIMENTAL;%(PreprocessorDefinitions);WIN32_LEAN_AND_MEAN;PX_PHYSX_STATIC_LIB;HYACINTH_ASSET_DIR=R"($(SolutionDir)assets)"</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\Users\ajnkr\Documents\DEV\PhysX-107.3-omni-and-physx-5.6.1\PhysX-107.3-omni-and-physx-5.6.1\physx\include;C:\Users\ajnkr\Documents\Hyacinth\Hyacinth-Physics\Build\Include;C:\Users\ajnkr\Documents\DEV\imgui-1.92.5\backends;C:\Users\ajnkr\Documents\DEV\imgui-1.92.5;C:\Users\ajnkr\Documents\DEV\VulkanMemoryAllocator-3.3.0\include;C:\VulkanSDK\1.4.335.0\Include;C:\Users\ajnkr\Documents\DEV\tinygltf-2.9.7;C:\Users\ajnkr\Documents\Hyacinth\Hyacinth-Common\Build\Include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Hyacinth-Physics;$(SolutionDir)Hyacinth-Common;$(VULKAN_SDK)\Include;$(SolutionDir)third_party\PhysX\physx\include;$(SolutionDir)third_party\imgui;$(SolutionDir)third_party\imgui\backends;$(SolutionDir)third_party</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
-      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>C:\Users\ajnkr\Documents\DEV\PhysX-107.3-omni-and-physx-5.6.1\PhysX-107.3-omni-and-physx-5.6.1\physx\bin\win.x86_64.vc143.mt\debug;C:\Users\ajnkr\Documents\Hyacinth\Hyacinth-Common\Build\Lib;C:\Users\ajnkr\Documents\Hyacinth\Hyacinth-Physics\Build\Lib;C:\VulkanSDK\1.4.335.0\Lib;Ws2_32.lib</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)third_party\PhysX\physx\bin\win.x86_64.vc143.md\debug;$(VULKAN_SDK)\Lib;Ws2_32.lib</AdditionalLibraryDirectories>
       <AdditionalDependencies>SDL3.lib;vulkan-1.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PreBuildEvent>
@@ -124,16 +123,16 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>NDEBUG;_CONSOLE;GLM_ENABLE_EXPERIMENTAL;%(PreprocessorDefinitions);WIN32_LEAN_AND_MEAN</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;GLM_ENABLE_EXPERIMENTAL;%(PreprocessorDefinitions);WIN32_LEAN_AND_MEAN;PX_PHYSX_STATIC_LIB</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\Users\ajnkr\Documents\DEV\PhysX-107.3-omni-and-physx-5.6.1\PhysX-107.3-omni-and-physx-5.6.1\physx\include;C:\Users\ajnkr\Documents\Hyacinth\Hyacinth-Physics\Build\Include;C:\Users\ajnkr\Documents\DEV\imgui-1.92.5\backends;C:\Users\ajnkr\Documents\DEV\VulkanMemoryAllocator-3.3.0\include;C:\VulkanSDK\1.4.335.0\Include;C:\Users\ajnkr\Documents\DEV\tinygltf-2.9.7;C:\Users\ajnkr\Documents\DEV\imgui-1.92.5;C:\Users\ajnkr\Documents\Hyacinth\Hyacinth-Common\Build\Include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Hyacinth-Physics;$(SolutionDir)Hyacinth-Common;$(VULKAN_SDK)\Include;$(SolutionDir)third_party\PhysX\physx\include;$(SolutionDir)third_party\imgui;$(SolutionDir)third_party\imgui\backends;$(SolutionDir)third_party</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>C:\Users\ajnkr\Documents\DEV\PhysX-107.3-omni-and-physx-5.6.1\PhysX-107.3-omni-and-physx-5.6.1\physx\bin\win.x86_64.vc143.mt\release;C:\Users\ajnkr\Documents\Hyacinth\Hyacinth-Common\Build\Lib;C:\Users\ajnkr\Documents\Hyacinth\Hyacinth-Physics\Build\Lib;Ws2_32.lib;C:\VulkanSDK\1.4.335.0\Lib</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)third_party\PhysX\physx\bin\win.x86_64.vc143.md\release;$(VULKAN_SDK)\Lib;Ws2_32.lib</AdditionalLibraryDirectories>
       <AdditionalDependencies>SDL3.lib;vulkan-1.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PreBuildEvent>
@@ -142,13 +141,13 @@
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\backends\imgui_impl_sdl3.cpp" />
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\backends\imgui_impl_vulkan.cpp" />
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\imgui.cpp" />
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\imgui_demo.cpp" />
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\imgui_draw.cpp" />
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\imgui_tables.cpp" />
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\imgui_widgets.cpp" />
+    <ClCompile Include="..\third_party\imgui\backends\imgui_impl_sdl3.cpp" />
+    <ClCompile Include="..\third_party\imgui\backends\imgui_impl_vulkan.cpp" />
+    <ClCompile Include="..\third_party\imgui\imgui.cpp" />
+    <ClCompile Include="..\third_party\imgui\imgui_demo.cpp" />
+    <ClCompile Include="..\third_party\imgui\imgui_draw.cpp" />
+    <ClCompile Include="..\third_party\imgui\imgui_tables.cpp" />
+    <ClCompile Include="..\third_party\imgui\imgui_widgets.cpp" />
     <ClCompile Include="ambient.cpp" />
     <ClCompile Include="csm.cpp" />
     <ClCompile Include="decals.cpp" />
@@ -183,14 +182,6 @@
     <ClCompile Include="worldspace_health.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\backends\imgui_impl_sdl3.h" />
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\backends\imgui_impl_vulkan.h" />
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\imconfig.h" />
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\imgui.h" />
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\imgui_internal.h" />
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\imstb_rectpack.h" />
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\imstb_textedit.h" />
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\imstb_truetype.h" />
     <ClInclude Include="ambient.h" />
     <ClInclude Include="animation.h" />
     <ClInclude Include="csm.h" />
@@ -272,6 +263,14 @@
     <None Include="shaders\volumeVis.frag" />
     <None Include="shaders\volumeVis.vert" />
     <None Include="shaders\worldUI.vert" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Hyacinth-Common\Hyacinth-Common.vcxproj">
+      <Project>{c5b5fd41-425f-4b98-91ea-261ec7947426}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Hyacinth-Physics\Hyacinth-Physics.vcxproj">
+      <Project>{1ecb439f-0ced-4d19-b940-e5340020c20c}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

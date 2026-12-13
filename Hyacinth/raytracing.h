@@ -52,5 +52,5 @@ public:
 	static void nodeToAccelStructureGeometry(rt::nodeAccelBuildPacket packet, std::vector<VkAccelerationStructureGeometryKHR>& geometry, std::vector<VkAccelerationStructureBuildRangeInfoKHR>& rangeInfo);
 	static void createBottomLevelAS(AccelerationStructure& accelStructure, rt::nodeAccelBuildPacket packet);
 
-	void generateBLASForMesh(LightMesh* meshRef, VkDeviceAddress vertexAddress, VkDeviceAddress indexAddress);
+	void generateBLASForMesh(ll::LightMesh* meshRef, VkDeviceAddress vertexAddress, VkDeviceAddress indexAddress);
 };

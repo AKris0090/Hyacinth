@@ -2,7 +2,7 @@
 #include "pistol.h"
 
 // *********************** CONTROLLER *********************** //
-PistolAnimationController::PistolAnimationController(LightMesh* meshRef) {
+PistolAnimationController::PistolAnimationController(ll::LightMesh* meshRef) {
     // baseNode = meshRef->getNodeByName("base");
 
     animations[A_PISTOL_IDLE] = &meshRef->animations["m1911 idle"];
@@ -104,7 +104,7 @@ void PistolAnimationStateMachine::transitionAnimationState(PistolAnimationContro
 
 // *********************** OBJECT *********************** // 
 
-HPistol::HPistol(LightMesh* meshIn) : HAnimatedGameObject(meshIn) {
+HPistol::HPistol(ll::LightMesh* meshIn) : HAnimatedGameObject(meshIn) {
 	controller = PistolAnimationController(meshIn);
 }
 

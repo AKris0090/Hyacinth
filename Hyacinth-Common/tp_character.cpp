@@ -2,7 +2,7 @@
 #include "tp_character.h"
 
 // *********************** CONTROLLER *********************** //
-ThirdPersonAnimationController::ThirdPersonAnimationController(LightMesh* mesh) {
+ThirdPersonAnimationController::ThirdPersonAnimationController(ll::LightMesh* mesh) {
 	upperArmL = mesh->getNodeByName("upper_arm.L");    // left arm (pitch) controller
 	upperArmR = mesh->getNodeByName("upper_arm.R");    // right arm (pitch) controller
 	spine005 = mesh->getNodeByName("spine.005");     // head neck (pitch) controller
@@ -121,7 +121,7 @@ void ThirdPersonAnimationStateMachine::updatePreviousWholeBodyAnimation(ThirdPer
 	}
 }
 
-void ThirdPersonAnimationStateMachine::transitionToNewAnimation(ThirdPersonAnimationController& c, LightAnimation* current, LightAnimation* next) {
+void ThirdPersonAnimationStateMachine::transitionToNewAnimation(ThirdPersonAnimationController& c, ll::LightAnimation* current, ll::LightAnimation* next) {
 	c.previousAnimation = current;
 	c.previousTime = c.currentLowerTime;
 	c.transitioning = true;
@@ -216,7 +216,7 @@ void ThirdPersonAnimationStateMachine::updateAnimationState(ThirdPersonAnimation
 
 // *********************** OBJECT *********************** //
 
-HTPCharacter::HTPCharacter(LightMesh* meshIn) : HAnimatedGameObject(meshIn) {
+HTPCharacter::HTPCharacter(ll::LightMesh* meshIn) : HAnimatedGameObject(meshIn) {
 	controller = ThirdPersonAnimationController(meshIn);
 
 	for (const auto& n : mesh->parentNodes) {

@@ -3,7 +3,7 @@
 #include "raytracing.h"
 #include "probevis.h"
 #include "volumevis.h"
-#include "transform.h"
+#include "ecs/transform.h"
 #include "vkdescriptorutils.h"
 #include "vkpipelineutils.h"
 #include "glm/gtx/string_cast.hpp"

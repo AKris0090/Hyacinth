@@ -1,6 +1,6 @@
 #pragma once
 
-#include "transform.h"
+#include "ecs/transform.h"
 
 #define SERVER_UDP_PORT "6767"
 
@@ -32,7 +32,7 @@ public:
 	NetworkEntityManager netEntManager;
 	LagSimulator lagSim;
 
-	int setup(std::string serveraddr, SWChainImageFormat swImageFormat, VkDescriptorSetLayout& uniformLayout, LightMesh* characterMeshRef, LightMesh* flashMeshRef);
+	int setup(std::string serveraddr, SWChainImageFormat swImageFormat, VkDescriptorSetLayout& uniformLayout, ll::LightMesh* characterMeshRef, ll::LightMesh* flashMeshRef);
 	void updateServerTick(ClientUpdatePacket& p, bool mouseLocked);
 	void shutdownNet();
 };
