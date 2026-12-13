@@ -113,7 +113,7 @@ public:
 	void addRagdoll(uint32_t id, ll::LightMesh* meshRef);
 	void addCharacterController(uint32_t cId, ll::LightMesh* meshRef);
 	void removeCharacterController(uint32_t cId);
-	void addStaticPhysicsObject(ll::LightMesh* object);
+	void addStaticPhysicsObject(std::unique_ptr<ll::LightMesh>& object);
 	void updatePhysicsServer(EntityManager* entityManager);
 	void updateCamera(uint32_t eId, float camSpeed, SimulateStruct& p, Transform& t, bool serverSide, float deltaTime, CamRecoil* r = nullptr);
 	void updatePlayerMovement(uint32_t eId, Entity* ent, Transform& t, SimulateStruct& s);
