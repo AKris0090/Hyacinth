@@ -123,10 +123,10 @@ void owDDGI::createRaytracePipeline(VkDescriptorSetLayout& textureSetLayout)
 		s.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
 	}
 
-	stages[eRaygen]		= vkpipelineutils::createShader("shaders/raygen.spv", VK_SHADER_STAGE_RAYGEN_BIT_KHR);
-	stages[eMiss]		= vkpipelineutils::createShader("shaders/rmiss.spv", VK_SHADER_STAGE_MISS_BIT_KHR);
-	stages[eProbeMiss]	= vkpipelineutils::createShader("shaders/probeMiss.spv", VK_SHADER_STAGE_MISS_BIT_KHR);
-	stages[eClosestHit] = vkpipelineutils::createShader("shaders/rchit.spv", VK_SHADER_STAGE_CLOSEST_HIT_BIT_KHR);
+	stages[eRaygen]		= vkpipelineutils::createShader(assetPath("shaders/raygen.spv"), VK_SHADER_STAGE_RAYGEN_BIT_KHR);
+	stages[eMiss]		= vkpipelineutils::createShader(assetPath("shaders/rmiss.spv"), VK_SHADER_STAGE_MISS_BIT_KHR);
+	stages[eProbeMiss]	= vkpipelineutils::createShader(assetPath("shaders/probeMiss.spv"), VK_SHADER_STAGE_MISS_BIT_KHR);
+	stages[eClosestHit] = vkpipelineutils::createShader(assetPath("shaders/rchit.spv"), VK_SHADER_STAGE_CLOSEST_HIT_BIT_KHR);
 
 	VkRayTracingShaderGroupCreateInfoKHR group{ VK_STRUCTURE_TYPE_RAY_TRACING_SHADER_GROUP_CREATE_INFO_KHR };
 	group.anyHitShader = VK_SHADER_UNUSED_KHR;
@@ -308,8 +308,8 @@ void owDDGI::setup(rtHelper* rtHelper, VulkanImage& skyboxImage, VkDescriptorSet
 		.size = sizeof(ComputePushConstant)
 	};
 
-	m_irradianceComputePipeline = vkpipelineutils::createComputePipeline(&m_computeDescriptorLayout, 1, &computePCRange, 1, "shaders/irradianceComp.spv");
-	m_visibilityComputePipeline = vkpipelineutils::createComputePipeline(&m_computeDescriptorLayout, 1, &computePCRange, 1, "shaders/visibilityComp.spv");
+	m_irradianceComputePipeline = vkpipelineutils::createComputePipeline(&m_computeDescriptorLayout, 1, &computePCRange, 1, assetPath("shaders/irradianceComp.spv"));
+	m_visibilityComputePipeline = vkpipelineutils::createComputePipeline(&m_computeDescriptorLayout, 1, &computePCRange, 1, assetPath("shaders/visibilityComp.spv"));
 }
 
 void owDDGI::bakeDDGI(VkDescriptorSet& textureSet, VkDeviceAddress renderCallAddress, VkDeviceAddress vertexAddress, VkDeviceAddress indexAddress, VkDeviceAddress materialAddress) {

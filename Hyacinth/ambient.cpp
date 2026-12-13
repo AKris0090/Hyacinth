@@ -76,8 +76,8 @@ void AmbientHelper::setup(VkDescriptorSetLayout& uboLayout, VkDescriptorSetLayou
         vkdescriptorutils::flushDescriptorWrites();
     }
 
-    m_ambientPipelineUtil.addShader("shaders/quadVert.spv", VK_SHADER_STAGE_VERTEX_BIT);
-    m_ambientPipelineUtil.addShader("shaders/ambientOcclusion.spv", VK_SHADER_STAGE_FRAGMENT_BIT);
+    m_ambientPipelineUtil.addShader(assetPath("shaders/quadVert.spv"), VK_SHADER_STAGE_VERTEX_BIT);
+    m_ambientPipelineUtil.addShader(assetPath("shaders/ambientOcclusion.spv"), VK_SHADER_STAGE_FRAGMENT_BIT);
 
     m_ambientPipelineUtil.setInputTopology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
     m_ambientPipelineUtil.setDefaultAttributes();

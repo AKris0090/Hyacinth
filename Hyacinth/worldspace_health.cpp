@@ -2,8 +2,8 @@
 
 void WorldHealthManager::setup(VkDescriptorSetLayout& uiTextureSetLayout, VkDescriptorSetLayout& uniformSetLayout, uint32_t textureOffset, SWChainImageFormat& swFormat, VkFormat& depthFormat, VkSampleCountFlagBits& msaaSamples) {
 	// setup UI pipeline
-	worldUIPipelineUtil.addShader("shaders/worldUIVert.spv", VK_SHADER_STAGE_VERTEX_BIT);
-	worldUIPipelineUtil.addShader("shaders/uiQuadFrag.spv", VK_SHADER_STAGE_FRAGMENT_BIT);
+	worldUIPipelineUtil.addShader(assetPath("shaders/worldUIVert.spv"), VK_SHADER_STAGE_VERTEX_BIT);
+	worldUIPipelineUtil.addShader(assetPath("shaders/uiQuadFrag.spv"), VK_SHADER_STAGE_FRAGMENT_BIT);
 
 	worldUIPipelineUtil.setInputTopology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
 	worldUIPipelineUtil.setDefaultAttributes();

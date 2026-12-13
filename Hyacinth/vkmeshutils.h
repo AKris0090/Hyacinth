@@ -2,12 +2,12 @@
 
 #include <vulkan/vulkan.h>
 #include "vkdeviceutils.h"
-#include "vk_mem_alloc.h"
+#include "vma/vk_mem_alloc.h"
 #include <glm/glm.hpp>
 #include <vector>
 #include <array>
 #include <glm/gtx/hash.hpp>
-#include "light_loader.h"
+#include "light_loader/light_loader.h"
 
 struct Vertex {
 	glm::vec4 pos;		// uvX is in w component

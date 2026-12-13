@@ -292,7 +292,7 @@ void shadowHelper::setup(int maxFramesInFlight, VkDescriptorSetLayout& cullLayou
 	vkdescriptorutils::flushDescriptorWrites();
 
 	// pipeline
-	m_shadowPipelineUtil.addShader("shaders/shadow.spv", VK_SHADER_STAGE_VERTEX_BIT);
+	m_shadowPipelineUtil.addShader(assetPath("shaders/shadow.spv"), VK_SHADER_STAGE_VERTEX_BIT);
 
 	m_shadowPipelineUtil.setInputTopology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
 	m_shadowPipelineUtil.setPositionAttribute();
@@ -346,7 +346,7 @@ void shadowHelper::setup(int maxFramesInFlight, VkDescriptorSetLayout& cullLayou
 
 void shadowHelper::setupImGui() {
 	for (int i = 0; i < SHADOW_MAP_CASCADE_COUNT; i++) {
-		m_imGuiSets[i] = (ImTextureID)ImGui_ImplVulkan_AddTexture(m_shadowImage.imageSampler, m_cascades[i].cascadeImageView, VK_IMAGE_LAYOUT_DEPTH_READ_ONLY_OPTIMAL);
+		ImGui_ImplVulkan_AddTexture(m_cascades[i].cascadeImageView, VK_IMAGE_LAYOUT_DEPTH_READ_ONLY_OPTIMAL);
 	}
 }
 
@@ -550,32 +550,30 @@ void shadowHelper::updateFrustumCorners(float camNear, float camFar, glm::mat4 p
 void shadowHelper::drawShadowMaps(VkCommandBuffer& cmd, uint32_t numStaticDraws, uint32_t dynamicDrawOffset, uint32_t numDynamicDraws, uint32_t frameIndex, VkDeviceAddress& renderCallAddress, VulkanBuffer& vertBuffer, VulkanBuffer& skinnedVertBuffer) {
 	vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, m_shadowPipelineUtil.m_pipeline.pipeline);
 
-	{
-		auto imageBarrier = VkImageMemoryBarrier2{ .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2 };
-		imageBarrier.pNext = nullptr;
-		imageBarrier.srcStageMask = VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT;
-		imageBarrier.srcAccessMask = VK_ACCESS_2_NONE;
-		imageBarrier.dstStageMask = VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT;
-		imageBarrier.dstAccessMask = VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
-		imageBarrier.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-		imageBarrier.newLayout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
-		imageBarrier.image = m_shadowImage.image;
-		imageBarrier.subresourceRange = {
-			.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT,
-			.baseMipLevel = 0,
-			.levelCount = 1,
-			.baseArrayLayer = 0,
-			.layerCount = SHADOW_MAP_CASCADE_COUNT
-		};
+	auto imageBarrier = VkImageMemoryBarrier2{ .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2 };
+	imageBarrier.pNext = nullptr;
+	imageBarrier.srcStageMask = VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT;
+	imageBarrier.srcAccessMask = VK_ACCESS_2_NONE;
+	imageBarrier.dstStageMask = VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT;
+	imageBarrier.dstAccessMask = VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+	imageBarrier.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+	imageBarrier.newLayout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
+	imageBarrier.image = m_shadowImage.image;
+	imageBarrier.subresourceRange = {
+		.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT,
+		.baseMipLevel = 0,
+		.levelCount = 1,
+		.baseArrayLayer = 0,
+		.layerCount = SHADOW_MAP_CASCADE_COUNT
+	};
 
-		auto dependecyInfo = VkDependencyInfo{
-			.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
-			.imageMemoryBarrierCount = 1,
-			.pImageMemoryBarriers = &imageBarrier
-		};
+	auto dependecyInfo = VkDependencyInfo{
+		.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
+		.imageMemoryBarrierCount = 1,
+		.pImageMemoryBarriers = &imageBarrier
+	};
 
-		vkCmdPipelineBarrier2(cmd, &dependecyInfo);
-	}
+	vkCmdPipelineBarrier2(cmd, &dependecyInfo);
 
 	VkRenderingInfo renderingInfo{};
 	renderingInfo.sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
@@ -635,32 +633,30 @@ void shadowHelper::drawShadowMaps(VkCommandBuffer& cmd, uint32_t numStaticDraws,
 		VK_LABEL_END(cmd);
 	}
 
-	{
-		auto imageBarrier = VkImageMemoryBarrier2{ .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2 };
-		imageBarrier.pNext = nullptr;
-		imageBarrier.srcStageMask = VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT;
-		imageBarrier.srcAccessMask = VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
-		imageBarrier.dstStageMask = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT;
-		imageBarrier.dstAccessMask = VK_ACCESS_2_SHADER_READ_BIT;
-		imageBarrier.oldLayout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
-		imageBarrier.newLayout = VK_IMAGE_LAYOUT_DEPTH_READ_ONLY_OPTIMAL;
-		imageBarrier.image = m_shadowImage.image;
-		imageBarrier.subresourceRange = {
-			.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT,
-			.baseMipLevel = 0,
-			.levelCount = 1,
-			.baseArrayLayer = 0,
-			.layerCount = SHADOW_MAP_CASCADE_COUNT
-		};
+	imageBarrier = VkImageMemoryBarrier2{ .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2 };
+	imageBarrier.pNext = nullptr;
+	imageBarrier.srcStageMask = VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT;
+	imageBarrier.srcAccessMask = VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+	imageBarrier.dstStageMask = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT;
+	imageBarrier.dstAccessMask = VK_ACCESS_2_SHADER_READ_BIT;
+	imageBarrier.oldLayout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
+	imageBarrier.newLayout = VK_IMAGE_LAYOUT_DEPTH_READ_ONLY_OPTIMAL;
+	imageBarrier.image = m_shadowImage.image;
+	imageBarrier.subresourceRange = {
+		.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT,
+		.baseMipLevel = 0,
+		.levelCount = 1,
+		.baseArrayLayer = 0,
+		.layerCount = SHADOW_MAP_CASCADE_COUNT
+	};
 
-		auto dependecyInfo = VkDependencyInfo{
-			.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
-			.imageMemoryBarrierCount = 1,
-			.pImageMemoryBarriers = &imageBarrier
-		};
+	dependecyInfo = VkDependencyInfo{
+		.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
+		.imageMemoryBarrierCount = 1,
+		.pImageMemoryBarriers = &imageBarrier
+	};
 
-		vkCmdPipelineBarrier2(cmd, &dependecyInfo);
-	}
+	vkCmdPipelineBarrier2(cmd, &dependecyInfo);
 }
 
 void shadowHelper::shutdown() {

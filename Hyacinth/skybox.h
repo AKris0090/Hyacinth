@@ -7,16 +7,16 @@
 #include "fullscreen_quad.h"
 #include <string>
 #include <array>
-#include "stb_image.h"
+#include "stb_image/stb_image.h"
 
 
 const std::array<std::string, 6> skyboxPaths = {
-	(vkdebugutils::getExeDir() / "skybox" / "darkstorm" / "px.png").string(),
-	(vkdebugutils::getExeDir() / "skybox" / "darkstorm" / "nx.png").string(),
-	(vkdebugutils::getExeDir() / "skybox" / "darkstorm" / "py.png").string(),
-	(vkdebugutils::getExeDir() / "skybox" / "darkstorm" / "ny.png").string(),
-	(vkdebugutils::getExeDir() / "skybox" / "darkstorm" / "pz.png").string(),
-	(vkdebugutils::getExeDir() / "skybox" / "darkstorm" / "nz.png").string(),
+	assetPath("skybox/darkstorm/px.png"),
+	assetPath("skybox/darkstorm/nx.png"),
+	assetPath("skybox/darkstorm/py.png"),
+	assetPath("skybox/darkstorm/ny.png"),
+	assetPath("skybox/darkstorm/pz.png"),
+	assetPath("skybox/darkstorm/nz.png")
 };
 
 constexpr VkFormat SKYBOX_FORMAT = VK_FORMAT_R32G32B32A32_SFLOAT;

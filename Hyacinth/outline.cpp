@@ -80,8 +80,8 @@ void OutlineHelper::setup(VkDescriptorSetLayout& uniformSetLayout, VkDescriptorS
     vkdescriptorutils::flushDescriptorWrites();
 
     // CREATE OUTLINE STENCIL DRAW PIPELINE ///////////////////////////////////////////////////////////////////////////////////////////
-    stencilDrawPipeline.addShader("shaders/outlineVert.spv", VK_SHADER_STAGE_VERTEX_BIT);
-    stencilDrawPipeline.addShader("shaders/drawOutline.spv", VK_SHADER_STAGE_FRAGMENT_BIT);
+    stencilDrawPipeline.addShader(assetPath("shaders/outlineVert.spv"), VK_SHADER_STAGE_VERTEX_BIT);
+    stencilDrawPipeline.addShader(assetPath("shaders/drawOutline.spv"), VK_SHADER_STAGE_FRAGMENT_BIT);
 
     stencilDrawPipeline.setInputTopology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
     stencilDrawPipeline.setDefaultAttributes();
@@ -149,8 +149,8 @@ void OutlineHelper::setup(VkDescriptorSetLayout& uniformSetLayout, VkDescriptorS
     stencilDrawPipeline.buildPipeline();
 
     // CREATE LAYER OVER PIPELINE ///////////////////////////////////////////////////////////////////////////////////////////
-    layerOutlinePipeline.addShader("shaders/quadVert.spv", VK_SHADER_STAGE_VERTEX_BIT);
-    layerOutlinePipeline.addShader("shaders/outlineLayer.spv", VK_SHADER_STAGE_FRAGMENT_BIT);
+    layerOutlinePipeline.addShader(assetPath("shaders/quadVert.spv"), VK_SHADER_STAGE_VERTEX_BIT);
+    layerOutlinePipeline.addShader(assetPath("shaders/outlineLayer.spv"), VK_SHADER_STAGE_FRAGMENT_BIT);
     
     layerOutlinePipeline.setInputTopology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
     layerOutlinePipeline.setDefaultAttributes();
@@ -190,14 +190,14 @@ void OutlineHelper::setup(VkDescriptorSetLayout& uniformSetLayout, VkDescriptorS
     growPCRange.offset = 0;
     growPCRange.size = sizeof(OutlineGrowPC);
     growPCRange.stageFlags = VK_SHADER_STAGE_COMPUTE_BIT;
-    computeGrowPipeline = vkpipelineutils::createComputePipeline(setLayouts.data(), static_cast<int>(setLayouts.size()), &growPCRange, 1, "shaders/growComp.spv");
+    computeGrowPipeline = vkpipelineutils::createComputePipeline(setLayouts.data(), static_cast<int>(setLayouts.size()), &growPCRange, 1, assetPath("shaders/growComp.spv"));
 }
 
 void OutlineHelper::drawEdges(VkCommandBuffer& cmd, uint32_t imageIndex, VkDescriptorSet& uniformSet, VkDescriptorSet& compositeSet, VulkanImage& depthStencilImage, VulkanImage& amrImage, VkExtent2D swExtent, VkDeviceAddress& renderCallAddress, VkDeviceAddress& materialAddress, std::vector<VkDrawIndexedIndirectCommand>& stencilRenderCalls, VulkanBuffer& skinnedVertexBuffer) {
     // transition image to color attachment optimal
-    vkimageutils::transitionImageColorAttachment(cmd, amrImage, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_ASPECT_COLOR_BIT);
-    vkimageutils::transitionImageColorAttachment(cmd, characterDepthImages[imageIndex], VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_ASPECT_COLOR_BIT, false);
-    vkimageutils::transitionImageGeneral(cmd, depthStencilImage, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_STENCIL_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT, VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT, VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT, VK_IMAGE_ASPECT_STENCIL_BIT);
+    amrImage.transitionImage(cmd, StateBin::colorAttachment, VK_IMAGE_ASPECT_COLOR_BIT);
+    characterDepthImages[imageIndex].transitionImage(cmd, StateBin::colorAttachment, VK_IMAGE_ASPECT_COLOR_BIT);
+    vkimageutils::transitionImage(cmd, depthStencilImage, { VK_IMAGE_LAYOUT_UNDEFINED, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT }, { VK_IMAGE_LAYOUT_STENCIL_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT, VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT }, VK_IMAGE_ASPECT_STENCIL_BIT);
 
     // draw network characters to the stencil and the amr image
     VkViewport viewport{};
@@ -256,10 +256,10 @@ void OutlineHelper::drawEdges(VkCommandBuffer& cmd, uint32_t imageIndex, VkDescr
     VK_LABEL_END(cmd);
 
     // transition the amr image and depth and stencil image to read/write
-    vkimageutils::transitionImageGeneral(cmd, amrImage, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_GENERAL, VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT, VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_MEMORY_WRITE_BIT, VK_IMAGE_ASPECT_COLOR_BIT);
-    vkimageutils::transitionImageGeneral(cmd, depthStencilImage, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT, VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT, VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_MEMORY_WRITE_BIT, VK_IMAGE_ASPECT_DEPTH_BIT);
-    vkimageutils::transitionImageGeneral(cmd, characterDepthImages[imageIndex], VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT, VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_MEMORY_WRITE_BIT, VK_IMAGE_ASPECT_COLOR_BIT);
-    vkimageutils::transitionImageGeneral(cmd, depthStencilImage, VK_IMAGE_LAYOUT_STENCIL_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT, VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT, VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_MEMORY_WRITE_BIT, VK_IMAGE_ASPECT_STENCIL_BIT);
+    vkimageutils::transitionImage(cmd, amrImage, { VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT }, { VK_IMAGE_LAYOUT_GENERAL, VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_MEMORY_WRITE_BIT }, VK_IMAGE_ASPECT_COLOR_BIT);
+    vkimageutils::transitionImage(cmd, depthStencilImage, { VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT, VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT }, { VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_MEMORY_WRITE_BIT }, VK_IMAGE_ASPECT_DEPTH_BIT);
+    vkimageutils::transitionImage(cmd, characterDepthImages[imageIndex], { VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT }, { VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_MEMORY_WRITE_BIT }, VK_IMAGE_ASPECT_COLOR_BIT);
+    vkimageutils::transitionImage(cmd, depthStencilImage, { VK_IMAGE_LAYOUT_STENCIL_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT, VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT }, { VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_MEMORY_WRITE_BIT }, VK_IMAGE_ASPECT_STENCIL_BIT);
 
     // grow the image by a two pixels
     vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, computeGrowPipeline.pipeline);
@@ -271,8 +271,8 @@ void OutlineHelper::drawEdges(VkCommandBuffer& cmd, uint32_t imageIndex, VkDescr
     vkCmdDispatch(cmd, swExtent.width, swExtent.height, 1);
 
     // transition the amr image back to shader read only and stencil to stencil attachment
-    vkimageutils::transitionImageGeneral(cmd, amrImage, VK_IMAGE_LAYOUT_GENERAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_MEMORY_WRITE_BIT, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT, VK_IMAGE_ASPECT_COLOR_BIT);
-    vkimageutils::transitionImageGeneral(cmd, depthStencilImage, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_IMAGE_LAYOUT_STENCIL_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_MEMORY_WRITE_BIT, VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT, VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT, VK_IMAGE_ASPECT_STENCIL_BIT);
+    vkimageutils::transitionImage(cmd, amrImage, { VK_IMAGE_LAYOUT_GENERAL, VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_MEMORY_WRITE_BIT }, { VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT }, VK_IMAGE_ASPECT_COLOR_BIT);
+    vkimageutils::transitionImage(cmd, depthStencilImage, { VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_MEMORY_WRITE_BIT }, { VK_IMAGE_LAYOUT_STENCIL_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT, VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT }, VK_IMAGE_ASPECT_STENCIL_BIT);
 }
 
 void OutlineHelper::shutdown() {

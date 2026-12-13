@@ -1,6 +1,6 @@
 #include "hcinth_assetdrawer.h"
 
-LightMesh* HAssetDrawer::getStaticMeshRef(std::string meshName) {
+ll::LightMesh* HAssetDrawer::getStaticMeshRef(std::string meshName) {
 	auto found = staticMeshes.find(meshName);
 	if (found == staticMeshes.end()) {
 		throw std::runtime_error("yo TWIN that mesh does NOT EXIST");
@@ -10,7 +10,7 @@ LightMesh* HAssetDrawer::getStaticMeshRef(std::string meshName) {
 	}
 }
 
-LightMesh* HAssetDrawer::getAnimatedMeshRef(std::string meshName) {
+ll::LightMesh* HAssetDrawer::getAnimatedMeshRef(std::string meshName) {
 	auto found = skinnedMeshes.find(meshName);
 	if (found == skinnedMeshes.end()) {
 		throw std::runtime_error("yo TWIN that skinned mesh does NOT EXIST");
@@ -32,7 +32,7 @@ void HAssetDrawer::uploadBuffersToGPU() {
 	vkdeviceutils::uploadToBuffer(g_indexBuffer, indexBufferSize, indices.data());
 
 	// material info buffer
-	size_t materialDataBufferSize = sizeof(LightMaterialInstance) * materials.size();
+	size_t materialDataBufferSize = sizeof(ll::LightMaterialInstance) * materials.size();
 	materialInfoBuffer = vkdeviceutils::createBuffer(materialDataBufferSize, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, VMA_MEMORY_USAGE_GPU_ONLY, 0, "material_info_ssbo");
 	vkdeviceutils::uploadToBuffer(materialInfoBuffer, materialDataBufferSize, materials.data());
 }
@@ -49,7 +49,7 @@ void HAssetDrawer::createAddTextureFromFile(std::string filepath, VkFormat forma
 	VulkanImage texImage{};
 	stbi_uc* pixels = nullptr;
 	int texWidth, texHeight, texChannels;
-	pixels = stbi_load(filepath.data(), &texWidth, &texHeight, &texChannels, STBI_rgb_alpha);
+	pixels = stbi_load(assetPath(filepath).c_str(), &texWidth, &texHeight, &texChannels, STBI_rgb_alpha);
 	if (!pixels) {
 		throw std::runtime_error("failed to load dummy image " + filepath + "!");
 	}
@@ -85,10 +85,10 @@ void HAssetDrawer::addUITextures() {
 		createAddTextureFromFile(path, format);
 	}
 	decalMatOffset = static_cast<uint32_t>(materials.size());
-	materials.push_back(LightMaterialInstance{
+	materials.push_back(ll::LightMaterialInstance{
 		.baseColorIndex = static_cast<uint32_t>(textures.size() - 1),
-		.normalIndex = DUMMY_NORMAL_TEX_INDEX,
-		.metallicRoughnessIndex = DUMMY_METALROUGH_TEX_INDEX,
+		.normalIndex = ll::DUMMY_NORMAL_TEX_INDEX,
+		.metallicRoughnessIndex = ll::DUMMY_METALROUGH_TEX_INDEX,
 		.alphaCutoff = 0.5f
 	}); // add decal texture
 }
@@ -98,11 +98,11 @@ void HAssetDrawer::loadAnimation(std::string meshName, std::string filename, std
 		std::cout << "Animation: " << animName << " not found in file : " << filename << std::endl;
 		throw std::runtime_error("Animation not found in file: " + filename);
 	}
-	LightLoader::loadAnimation(filename, animName, skinnedMeshes[meshName]);
+	ll::loadAnimation(filename, animName, skinnedMeshes[meshName]);
 }
 
 void HAssetDrawer::loadMesh(std::string fileName, std::string meshName, bool skinned, bool loadMaterials) {
-	LightLoaderOptions op{};
+	ll::LightLoaderOptions op{};
 	op.vertexOffset = static_cast<uint32_t>(vertices.size());
 	op.indexOffset = static_cast<uint32_t>(indices.size());
 	op.textureOffset = static_cast<uint32_t>(textures.size());
@@ -110,7 +110,7 @@ void HAssetDrawer::loadMesh(std::string fileName, std::string meshName, bool ski
 	op.loadAnimations = skinned;
 	op.loadMaterials = true;
 
-	LightMesh* m = LightLoader::loadFromFile(fileName, op);
+	ll::LightMesh* m = ll::loadFromFile(fileName, op);
 	m->meshName = meshName;
 	skinned ? skinnedMeshes[meshName] = m : staticMeshes[meshName] = m;
 
@@ -145,7 +145,7 @@ void HAssetDrawer::loadMesh(std::string fileName, std::string meshName, bool ski
 			imageExtents.width = t.width;
 			imageExtents.height = t.height;
 			imageExtents.depth = 1;
-			VkFormat format = (t.texType == L_TEXTURE_TYPE::L_UNORM) ? VK_FORMAT_R8G8B8A8_UNORM : VK_FORMAT_R8G8B8A8_SRGB;
+			VkFormat format = (t.texType == ll::L_TEXTURE_TYPE::L_UNORM) ? VK_FORMAT_R8G8B8A8_UNORM : VK_FORMAT_R8G8B8A8_SRGB;
 
 			VulkanImage texImage = vkimageutils::createTextureImage((void*)t.textureData.data(), imageExtents, format, VK_IMAGE_USAGE_SAMPLED_BIT, true);
 			vkimageutils::createImageSampler(texImage);
@@ -166,10 +166,10 @@ HAssetDrawer::HAssetDrawer() {
 	// 	loadMesh(o, n, false, false);
 	// }
 
-	materials.push_back(LightMaterialInstance{
-		.baseColorIndex = DUMMY_COLOR_TEX_INDEX,
-		.normalIndex = DUMMY_NORMAL_TEX_INDEX,
-		.metallicRoughnessIndex = DUMMY_METALROUGH_TEX_INDEX,
+	materials.push_back(ll::LightMaterialInstance{
+		.baseColorIndex = ll::DUMMY_COLOR_TEX_INDEX,
+		.normalIndex = ll::DUMMY_NORMAL_TEX_INDEX,
+		.metallicRoughnessIndex = ll::DUMMY_METALROUGH_TEX_INDEX,
 		.alphaCutoff = 0.5f
 	});
 }

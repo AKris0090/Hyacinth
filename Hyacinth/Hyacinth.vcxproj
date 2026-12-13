@@ -102,7 +102,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;GLM_ENABLE_EXPERIMENTAL;%(PreprocessorDefinitions);WIN32_LEAN_AND_MEAN;PX_PHYSX_STATIC_LIB;HYACINTH_ASSET_DIR=R"($(SolutionDir)assets)"</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(VULKAN_SDK)\Include;$(SolutionDir)third_party\PhysX\physx\include;C:\Users\ajnkr\Documents\DEV\imgui-1.92.5\backends</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Hyacinth-Physics;$(SolutionDir)Hyacinth-Common;$(VULKAN_SDK)\Include;$(SolutionDir)third_party\PhysX\physx\include;$(SolutionDir)third_party\imgui;$(SolutionDir)third_party\imgui\backends;$(SolutionDir)third_party</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
@@ -125,7 +125,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;GLM_ENABLE_EXPERIMENTAL;%(PreprocessorDefinitions);WIN32_LEAN_AND_MEAN;PX_PHYSX_STATIC_LIB</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(VULKAN_SDK)\Include;$(SolutionDir)third_party\PhysX\physx\include;C:\Users\ajnkr\Documents\DEV\imgui-1.92.5\backends</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Hyacinth-Physics;$(SolutionDir)Hyacinth-Common;$(VULKAN_SDK)\Include;$(SolutionDir)third_party\PhysX\physx\include;$(SolutionDir)third_party\imgui;$(SolutionDir)third_party\imgui\backends;$(SolutionDir)third_party</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
@@ -141,13 +141,13 @@
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\backends\imgui_impl_sdl3.cpp" />
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\backends\imgui_impl_vulkan.cpp" />
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\imgui.cpp" />
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\imgui_demo.cpp" />
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\imgui_draw.cpp" />
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\imgui_tables.cpp" />
-    <ClCompile Include="..\..\DEV\imgui-1.92.5\imgui_widgets.cpp" />
+    <ClCompile Include="..\third_party\imgui\backends\imgui_impl_sdl3.cpp" />
+    <ClCompile Include="..\third_party\imgui\backends\imgui_impl_vulkan.cpp" />
+    <ClCompile Include="..\third_party\imgui\imgui.cpp" />
+    <ClCompile Include="..\third_party\imgui\imgui_demo.cpp" />
+    <ClCompile Include="..\third_party\imgui\imgui_draw.cpp" />
+    <ClCompile Include="..\third_party\imgui\imgui_tables.cpp" />
+    <ClCompile Include="..\third_party\imgui\imgui_widgets.cpp" />
     <ClCompile Include="ambient.cpp" />
     <ClCompile Include="csm.cpp" />
     <ClCompile Include="decals.cpp" />
@@ -182,14 +182,6 @@
     <ClCompile Include="worldspace_health.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\backends\imgui_impl_sdl3.h" />
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\backends\imgui_impl_vulkan.h" />
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\imconfig.h" />
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\imgui.h" />
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\imgui_internal.h" />
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\imstb_rectpack.h" />
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\imstb_textedit.h" />
-    <ClInclude Include="..\..\DEV\imgui-1.92.5\imstb_truetype.h" />
     <ClInclude Include="ambient.h" />
     <ClInclude Include="animation.h" />
     <ClInclude Include="csm.h" />

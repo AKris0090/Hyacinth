@@ -74,9 +74,9 @@ namespace ll {
     
     struct LightTexture {
         L_TEXTURE_TYPE texType;
-        uint32_t component;
-        uint32_t width;
-        uint32_t height;
+        int32_t component;
+        int32_t width;
+        int32_t height;
     
         std::string texName;
     
@@ -87,6 +87,7 @@ namespace ll {
         uint32_t baseColorIndex;
         uint32_t normalIndex;
         uint32_t metallicRoughnessIndex;
+        uint32_t emissiveIndex;
         float alphaCutoff = 0.5f;
         float ambient = 1.f;
         float metallic = 1.f;

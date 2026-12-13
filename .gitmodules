@@ -2,3 +2,7 @@
 	path = third_party/PhysX
 	url = https://github.com/NVIDIA-Omniverse/PhysX
 	ignore = untracked
+[submodule "third_party/imgui"]
+	path = third_party/imgui
+	url = https://github.com/ocornut/imgui
+	branch = docking

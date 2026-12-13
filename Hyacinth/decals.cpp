@@ -1,8 +1,8 @@
 #include "decals.h"
 
 void DecalManager::setup(SWChainImageFormat swImageFormat, VkFormat depthImageFormat, VkDescriptorSetLayout uniformSetLayout, VkDescriptorSetLayout textureSetLayout) {
-    decalPipelineUtil.addShader("shaders/decalVert.spv", VK_SHADER_STAGE_VERTEX_BIT);
-    decalPipelineUtil.addShader("shaders/decalFrag.spv", VK_SHADER_STAGE_FRAGMENT_BIT);
+    decalPipelineUtil.addShader(assetPath("shaders/decalVert.spv"), VK_SHADER_STAGE_VERTEX_BIT);
+    decalPipelineUtil.addShader(assetPath("shaders/decalFrag.spv"), VK_SHADER_STAGE_FRAGMENT_BIT);
 
     decalPipelineUtil.setInputTopology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
     decalPipelineUtil.setDefaultAttributes();

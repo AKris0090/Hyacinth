@@ -30,7 +30,7 @@ void FrustumCullHelper::setup() {
     cullPCRange.size = sizeof(ComputeCullPushConstant);
     cullPCRange.stageFlags = VK_SHADER_STAGE_COMPUTE_BIT;
 
-    m_computeCullPipeline = vkpipelineutils::createComputePipeline(&m_computeLayout, 1, &cullPCRange, 1, "shaders/frustumCull.spv");
+    m_computeCullPipeline = vkpipelineutils::createComputePipeline(&m_computeLayout, 1, &cullPCRange, 1, assetPath("shaders/frustumCull.spv"));
 }
 
 void FrustumCullHelper::update(CameraFrustumPlanes& planes, int index) {

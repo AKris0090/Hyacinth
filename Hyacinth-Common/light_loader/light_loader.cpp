@@ -9,6 +9,7 @@
 #pragma warning(disable: 4996)
 #include "tinygltf-3.1.0/tiny_gltf_v3.h"
 #pragma warning(pop)
+#define STB_IMAGE_IMPLEMENTATION
 #include "stb_image/stb_image.h"
 
 #define LPRINT(x) std::cout << "[LIGHTLOADER] " << x << std::endl;
@@ -46,43 +47,27 @@ static ll::LightAABB getBoundingBox(std::vector<LightVertex>& vertices) {
 }
 
 static ll::LightTexture loadTexture(const tg3_model& model, ll::L_TEXTURE_TYPE format, uint32_t imageIndex) {
-    const tg3_image& curImage = model.images[imageIndex];
     ll::LightTexture tex{};
+    const tg3_image& curImage = model.images[imageIndex];
+
+    if (curImage.buffer_view < 0) {
+        throw std::runtime_error("[LIGHTLOADER] Image " + std::to_string(imageIndex) + " has no buffer view!");
+    }
+
+    const tg3_buffer_view& bv = model.buffer_views[curImage.buffer_view];
+    const tg3_buffer& buffer = model.buffers[bv.buffer];
+
+    const uint8_t* encoded = buffer.data.data + bv.byte_offset;
+    uint64_t encoded_size = bv.byte_length;
+
+    stbi_uc* pixels = stbi_load_from_memory(encoded, static_cast<int>(bv.byte_length), &tex.width, &tex.height, &tex.component, STBI_rgb_alpha);
+
     tex.texType = format;
-    tex.component = curImage.component;
-    tex.textureData.resize(curImage.width * curImage.height * 4);
-
-    switch (curImage.component) {
-    case 4:
-        memcpy(tex.textureData.data(), curImage.image.data, tex.textureData.size());
-        break;
-    case 3:
-    {
-        std::vector<unsigned char> rgb;
-        rgb.resize(curImage.width * curImage.height * 3);
-        memcpy(rgb.data(), curImage.image.data, rgb.size());
-        for (size_t j = 0; j < (size_t)curImage.width * curImage.height; j++) {
-            tex.textureData[j * 4] = rgb[j * 3];
-            tex.textureData[j * 4 + 1] = rgb[j * 3 + 1];
-            tex.textureData[j * 4 + 2] = rgb[j * 3 + 2];
-            tex.textureData[j * 4 + 3] = 255;
-        }
-        break;
-    }
-    case 1:
-    {
-        std::vector<unsigned char> r;
-        r.resize(curImage.width * curImage.height);
-        memcpy(r.data(), curImage.image.data, r.size());
-        for (size_t j = 0; j < (size_t)curImage.width * curImage.height; j++) {
-            tex.textureData[j * 4] = tex.textureData[j * 4 + 1] = tex.textureData[j * 4 + 2] = tex.textureData[j * 4 + 3] = r[j];
-        }
-        break;
-    }
-    }
-
-    tex.width = curImage.width;
-    tex.height = curImage.height;
+    tex.component = 4;
+    const size_t size = static_cast<size_t>(tex.width) * tex.height * 4;
+    tex.textureData.resize(size);
+    memcpy(tex.textureData.data(), pixels, size);
+    stbi_image_free(pixels);
 
     if (curImage.name.len == 0) {
         tex.texName = "image_" + tg3StrtoString(curImage.uri);
@@ -209,8 +194,9 @@ static void loadAnimations(const tg3_model& input, ll::LightMesh* mesh) {
 }
 
 static int32_t findAttr(const tg3_primitive& p, const char* name) {
-    for (uint32_t i = 0; i < p.attributes_count; i++)
+    for (uint32_t i = 0; i < p.attributes_count; i++) {
         if (tg3_str_equals_cstr(p.attributes[i].key, name)) return p.attributes[i].value;
+    }
     return -1;
 }
 
@@ -435,27 +421,36 @@ ll::LightMesh* ll::loadFromFile(const std::string& filename, ll::LightLoaderOpti
     mesh->firstIndex = options.indexOffset;
     mesh->vertexOffset = options.vertexOffset;
 
-    tinygltf3::Model model;
-    tinygltf3::ErrorStack errors;
-    tg3_error_code rc = tinygltf3::parse_file(model, errors, filename.c_str()); // detects .glb vs .gltf
-    for (uint32_t i = 0; i < errors.count(); i++) LPRINT(errors.entry(i)->message);
-    if (rc != TG3_OK) throw std::runtime_error("[LIGHTLOADER] Failed to load from gltf file!");
-    const tg3_model& m = *model.get();
+    tg3_model m;
+    tg3_error_stack errors;
+    tg3_parse_options opts;
+
+    tg3_parse_options_init(&opts);
+    tg3_error_stack_init(&errors);
+
+    opts.images_as_is = 0;
+
+    tg3_error_code err = tg3_parse_file(&m, &errors, filename.c_str(), static_cast<uint32_t>(filename.length()), &opts);
+    if (err != TG3_OK) {
+        for (uint32_t i = 0; i < errors.count; i++) {
+            fprintf(stderr, "[%d] %s\n", (int)errors.entries[i].severity, errors.entries[i].message ? errors.entries[i].message : "(null)");
+        }
+    }
 
     loaded = 0;
     numLoadingTasks = static_cast<uint32_t>(m.nodes_count + m.materials_count + m.images_count + m.skins_count + m.animations_count);
 
-    const tg3_scene& scene = model->scenes[m.default_scene];
+    const tg3_scene& scene = m.scenes[m.default_scene];
     for(uint32_t i = 0; i < scene.nodes_count; i++) {
         int nodeIndex = scene.nodes[i];
-        const tg3_node& node = model->nodes[nodeIndex];
+        const tg3_node& node = m.nodes[nodeIndex];
         loadNode(m, node, mesh, -1, nullptr, options.materialOffset);
     }
 
     if (options.loadMaterials) {
         std::vector<uint32_t> textureIndices(m.textures_count);
         for (size_t i = 0; i < m.textures_count; i++) {
-            textureIndices[i] = model->textures[i].source;
+            textureIndices[i] = m.textures[i].source;
         }
 
         std::unordered_set<uint32_t> imageIsSRGB;
@@ -478,6 +473,10 @@ ll::LightMesh* ll::loadFromFile(const std::string& filename, ll::LightLoaderOpti
                 material.metallicRoughnessIndex = textureIndices[pbr.metallic_roughness_texture.index] + options.textureOffset;
             }
             else { material.metallicRoughnessIndex = ll::DUMMY_METALROUGH_TEX_INDEX; }
+            if (gltfMat.emissive_texture.index >= 0) {
+                material.emissiveIndex = textureIndices[gltfMat.emissive_texture.index] + options.textureOffset;
+            }
+            else { material.emissiveIndex = ll::DUMMY_COLOR_TEX_INDEX; }
             material.alphaCutoff = (float) gltfMat.alpha_cutoff;
 
             material.metallic = (float) pbr.metallic_factor;
@@ -500,6 +499,9 @@ ll::LightMesh* ll::loadFromFile(const std::string& filename, ll::LightLoaderOpti
         loadSkins(m, mesh);
         loadAnimations(m, mesh);
     }
+
+    tg3_model_free(&m);
+    tg3_error_stack_free(&errors);
 
     return mesh;
 }

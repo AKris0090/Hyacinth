@@ -1,6 +1,6 @@
 #pragma once
 
-#include "hyacinth_network.h"
+#include "network/hyacinth_network.h"
 #include "vkpipelineutils.h"
 #include <unordered_map>
 #include "fpcam.h"
@@ -74,12 +74,12 @@ public:
 	InterpolationPacketBuffer packetBuffer;
 	RewindBuffer rB;
 	int tickOffset;
-	LightMesh* characterMeshRef;
-	LightMesh* flashMeshRef;
+	ll::LightMesh* characterMeshRef;
+	ll::LightMesh* flashMeshRef;
 	glm::vec3 shotAckPosition;
 	
-	void setupFromServerPacket(ServerSnapshot& p, LightMesh* characterMesh, LightMesh* flashMesh, uint32_t currentClientID, bool createEntities = true);
+	void setupFromServerPacket(ServerSnapshot& p, ll::LightMesh* characterMesh, ll::LightMesh* flashMesh, uint32_t currentClientID, bool createEntities = true);
 	void updateEntitiesFromPacket(ServerSnapshot& p, uint32_t currentClientID, float deltaTime);
 	void shutdown();
-	void clearPendingPackets(Entity* self, LightMesh* meshRef);
+	void clearPendingPackets(Entity* self, ll::LightMesh* meshRef);
 };

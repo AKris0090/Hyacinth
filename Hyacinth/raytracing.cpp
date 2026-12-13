@@ -56,7 +56,7 @@ void rt::initAccelerationStructureFunctions(VkDevice& device) {
     if (!rt::DestroyAS) throw std::runtime_error("Failed to load vkDestroyAccelerationStructureKHR");
 }
 
-static void addAccelStructure(std::vector<AccelerationStructure>& structures, LightNode* node, VkDeviceAddress vertexAddress, VkDeviceAddress indexAddress) {
+static void addAccelStructure(std::vector<AccelerationStructure>& structures, ll::LightNode* node, VkDeviceAddress vertexAddress, VkDeviceAddress indexAddress) {
     std::vector<glm::vec3> nodeVertices;
     std::vector<uint32_t> nodeIndices;
     
@@ -81,7 +81,7 @@ static void addAccelStructure(std::vector<AccelerationStructure>& structures, Li
     structures.push_back(blAccel);
 }
 
-void rtHelper::generateBLASForMesh(LightMesh* meshRef, VkDeviceAddress vertexAddress, VkDeviceAddress indexAddress) {
+void rtHelper::generateBLASForMesh(ll::LightMesh* meshRef, VkDeviceAddress vertexAddress, VkDeviceAddress indexAddress) {
     for (auto& n : meshRef->meshedNodes) {
         addAccelStructure(bottomLevelStructures, n, vertexAddress, indexAddress);
     }

@@ -27,11 +27,6 @@
 
 // #define LAG_SIMULATION
 
-using namespace std::chrono_literals;
-
-// constexpr std::chrono::duration<double, std::milli> SERVER_TIMESTEP_MS = 100ms;
-constexpr std::chrono::duration<double, std::milli> SERVER_TIMESTEP_MS = 7.8125ms;
-
 constexpr long long CLIENT_TIMEOUT = 3000;
 
 EntityManager entityManager;

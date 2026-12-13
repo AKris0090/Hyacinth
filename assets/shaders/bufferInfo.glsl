@@ -22,7 +22,7 @@ struct Material {
 	int baseColorIndex;
 	int normalIndex;
 	int metalRoughIndex;
-	int useTextures;
+	int emissionIndex;
 	float alphaCutoff;
 	float ambient;
 	float metallic;

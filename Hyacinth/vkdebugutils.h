@@ -46,5 +46,4 @@ namespace vkdebugutils {
     // After debug messenger is used, destroy
     void DestroyDebugUtilsMessengerEXT(VkInstance& instance, VkDebugUtilsMessengerEXT& debugMessenger, const VkAllocationCallbacks* pAllocator);
     void initDebugLabelFunctions(VkInstance& instance);
-    std::filesystem::path getExeDir();
 }
