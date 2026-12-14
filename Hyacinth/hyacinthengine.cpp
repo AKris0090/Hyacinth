@@ -1443,7 +1443,6 @@ void HyacinthEngine::draw() {
         vkCmdBindVertexBuffers(cmd, 0, 1, &m_assetDrawer.g_vertexBuffer.buffer, offsets);
     
         vkCmdEndRendering(cmd);
-        m_gBuffers[m_swImageIndex].depth.state.stage = VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT;
         VK_LABEL_END(cmd);
     }
 

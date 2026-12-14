@@ -150,6 +150,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="animatedgameobject.h" />
+    <ClInclude Include="animation\animation.h" />
     <ClInclude Include="assets_helper.h" />
     <ClInclude Include="bulletejector.h" />
     <ClInclude Include="ecs\entity.h" />
@@ -172,6 +173,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="animatedgameobject.cpp" />
+    <ClCompile Include="animation\animation.cpp" />
     <ClCompile Include="bulletejector.cpp" />
     <ClCompile Include="flashbang.cpp" />
     <ClCompile Include="fp_arms.cpp" />

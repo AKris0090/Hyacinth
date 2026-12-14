@@ -10,7 +10,7 @@ public:
 	ll::LightNode* spine005 = nullptr;     // head neck (pitch) controller
 	ll::LightNode* spine007 = nullptr;     // lower body yaw controller
 	ll::LightNode* spine003 = nullptr;     // upper body yaw controller
-	ll::LightNode* spine = nullptr;		// full body yaw controller
+	ll::LightNode* spine = nullptr;			// full body yaw controller
 
 	float currentLowerTime = 0.f;
 	float currentUpperTime = 0.f;

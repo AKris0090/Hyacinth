@@ -43,6 +43,12 @@
     <Filter Include="Header Files\light_loader">
       <UniqueIdentifier>{848b0cfb-d4cd-46b8-8a84-9cf45ab50dbf}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\animation">
+      <UniqueIdentifier>{62a2228b-b8b5-459e-a506-19ca1fc600de}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\animation">
+      <UniqueIdentifier>{9e7eb71e-e5a4-468d-b159-0518e90a653f}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="framework.h">
@@ -93,6 +99,9 @@
     <ClInclude Include="assets_helper.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="animation\animation.h">
+      <Filter>Header Files\animation</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
@@ -127,6 +136,9 @@
     </ClCompile>
     <ClCompile Include="..\third_party\mikktspace\mikktspace.cpp">
       <Filter>Resource Files</Filter>
+    </ClCompile>
+    <ClCompile Include="animation\animation.cpp">
+      <Filter>Source Files\animation</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

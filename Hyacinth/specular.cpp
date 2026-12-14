@@ -212,9 +212,7 @@ void SpecularTraceHelper::traceScene(VkCommandBuffer& cmd, uint32_t swImageIndex
 	subResourceRange.baseArrayLayer = 0;
 	subResourceRange.layerCount = 1;
 
-	vkimageutils::transitionImage(cmd, specularImages[swImageIndex], { VK_IMAGE_LAYOUT_UNDEFINED, VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT, VK_ACCESS_2_NONE }, { VK_IMAGE_LAYOUT_GENERAL, VK_PIPELINE_STAGE_2_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT }, VK_IMAGE_ASPECT_COLOR_BIT);
-	vkCmdClearColorImage(cmd, specularImages[swImageIndex].image, VK_IMAGE_LAYOUT_GENERAL, &specularClearVal.color, 1, &subResourceRange);
-	vkdeviceutils::generalPipelineBarrier(cmd, VK_PIPELINE_STAGE_2_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_2_RAY_TRACING_SHADER_BIT_KHR, VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT);
+	vkimageutils::transitionImage(cmd, specularImages[swImageIndex], { VK_IMAGE_LAYOUT_UNDEFINED, VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT, VK_ACCESS_2_NONE }, { VK_IMAGE_LAYOUT_GENERAL, VK_PIPELINE_STAGE_2_RAY_TRACING_SHADER_BIT_KHR, VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT }, VK_IMAGE_ASPECT_COLOR_BIT);
 
 	vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_RAY_TRACING_KHR, rtPipeline.pipeline);
 
